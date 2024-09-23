@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import Input from "../../components/Input";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "react-query";
+import axios from "axios";
 import { useState } from "react";
 
 const createUserFormSchema = z.object({
@@ -11,29 +11,10 @@ const createUserFormSchema = z.object({
       .nonempty("O email é obrigatório")
       .email("Formato de email inválido")
       .toLowerCase(),
-  password: z.string().min(2, "A senha precisa de 2 caracteres"),
+  password: z.string().min(4, "A senha precisa de 4 caracteres"),
 });
 
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
-
-const loginUser = async (data: CreateUserFormData) => {
-    const response = await fetch(`http://localhost:3000/auth/sign_in`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      const errorResponse = await response.json();
-      const errorMessage = errorResponse.translation || "Erro ao fazer login";
-      throw new Error(errorMessage);
-    }
-
-    return response.json();
-  };
-
 
 const Login = () => {
   const {
@@ -45,22 +26,25 @@ const Login = () => {
   });
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-
-  const mutation = useMutation(loginUser, {
-    onSuccess: (data) => {
-      console.log("Login bem-sucedido:", data);
-      localStorage.setItem("token", data.accessToken);
+  const loginUser = async (data: CreateUserFormData) => {
+    try {
+      setIsLoading(true); // Inicia o estado de carregamento
+      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
+      console.log("Login bem-sucedido:", response.data);
+      localStorage.setItem("token", response.data.accessToken);
       window.location.href = "/cadastro-ferrovelho";
-    },
-    onError: (error: any) => {
-      setErrorMessage(error.message || "Falha no login");
-    },
-  });
+    } catch (error: any) {
+      setErrorMessage(error.response?.data?.message || "Falha no login");
+    } finally {
+      setIsLoading(false); // Finaliza o estado de carregamento
+    }
+  };
 
   const onSubmit = (data: CreateUserFormData) => {
     setErrorMessage(null);
-    mutation.mutate(data);
+    loginUser(data);
   };
 
   return (
@@ -69,10 +53,7 @@ const Login = () => {
           <div className="w-1/2 bg-white flex flex-col justify-start items-center p-10">
             {/*Primeira metade da tela*/}
             <h1 className="text-3xl font-bold mb-16 mt-20">Login</h1>
-            <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="w-full max-w-sm flex flex-col space-y-6"
-            >
+            <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
               <div>
                 {/* Campo Email */}
                 <Input
@@ -84,9 +65,7 @@ const Login = () => {
                     icon="/logoemail.svg"
                 />
                 {errors.email && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.email.message}
-                    </p>
+                    <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
                 )}
               </div>
               <div>
@@ -99,23 +78,19 @@ const Login = () => {
                     icon="/logosenha.svg"
                 />
                 {errors.password && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.password.message}
-                    </p>
+                    <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>
                 )}
               </div>
               <button
                   type="submit"
                   className="w-full bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition mt-60 mb-2"
-                  disabled={mutation.isLoading}
+                  disabled={isLoading}
               >
-                {mutation.isLoading ? "Carregando..." : "Log in"}
+                {isLoading ? "Carregando..." : "Log in"}
               </button>
             </form>
             {/* Exibir erro de login */}
-            {errorMessage && (
-                <p className="text-red-500 text-sm mt-4">{errorMessage}</p>
-            )}
+            {errorMessage && <p className="text-red-500 text-sm mt-4">{errorMessage}</p>}
           </div>
 
           <div className="w-1/2 bg-orange-500 flex flex-col justify-center items-center">
