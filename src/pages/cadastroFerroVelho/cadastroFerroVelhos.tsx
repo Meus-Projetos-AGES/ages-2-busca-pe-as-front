@@ -87,12 +87,11 @@ const CadastroFerroVelho: React.FC = () => {
   const onSubmit = (data: FormData) => {
     console.log('Dados do Vendedor:', data);
     setCadastroFerroVelho(data);
-    navigate('/cadastro-representante');
+    navigate('/');
   };
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
-      {/* Botão Voltar com modal */}
       <div className="absolute top-6 left-6">
         <BackButton showModalOnBack={true} />
       </div>
