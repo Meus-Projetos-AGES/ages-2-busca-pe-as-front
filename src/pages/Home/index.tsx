@@ -1,4 +1,5 @@
 import Input from '../../components/Input';
+import ButtonHome from '../../components/ButtonHome';
 
 function Home() {
 
@@ -9,6 +10,12 @@ function Home() {
       </header>
         <div>
          <Input label="Pesquisar" placeholder="Digite o nome do carro" />
+         <ButtonHome
+  icon="/key.svg"
+  onClick={() => console.log("Botão clicado")}
+>
+  Clique Aqui
+</ButtonHome>
         </div>
 		</div>
 	);
