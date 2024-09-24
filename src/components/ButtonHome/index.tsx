@@ -21,7 +21,9 @@ interface ButtonProps extends React.HTMLProps<HTMLButtonElement> {
           disabled={disabled}
         >
           <div className="flex flex-col items-center">
+            {/* Renderiza o ícone, se ele for passado */}
             {icon && <img src={icon} alt="icon" className="ml-6 mr-6 mb-6 w-24 h-24" />}
+            {/* Renderiza o texto (children) */}
             {children}
           </div>
         </button>
