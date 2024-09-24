@@ -1,8 +1,9 @@
+// src/pages/CadastroFerroVelho.tsx
 import React, { useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
-import BotaoVoltar from '../../components//BackButton/index';
+import BackButton from '../../components/BackButton'; // Importando o BackButton
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -91,9 +92,9 @@ const CadastroFerroVelho: React.FC = () => {
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
-      {/* Botão Voltar no canto superior esquerdo */}
+      {/* Botão Voltar com modal */}
       <div className="absolute top-6 left-6">
-        <BotaoVoltar />
+        <BackButton showModalOnBack={true} />
       </div>
 
       <div className="flex justify-center mb-6">

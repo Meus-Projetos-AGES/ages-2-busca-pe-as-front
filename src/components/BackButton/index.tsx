@@ -1,26 +1,54 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import Modal from '../Modal/index'; 
 
-const BotaoVoltar: React.FC = () => {
+interface BackButtonProps {
+  showModalOnBack?: boolean;
+}
+
+const BackButton: React.FC<BackButtonProps> = ({ showModalOnBack = false }) => {
+  const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
+  const handleBackClick = () => {
+    if (showModalOnBack) {
+      setShowModal(true);
+    } else {
+      navigate(-1); 
+    }
+  };
+
+  const handleConfirmBack = () => {
+    setShowModal(false);
+    navigate(-1); 
+  };
+
+  const handleCancelBack = () => {
+    setShowModal(false); 
+  };
+
   return (
-    <button
-      className="flex items-center text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-lg shadow-md transition-all duration-200 focus:outline-none transform hover:-translate-x-1"
-      onClick={() => navigate(-1)}
-    >
-      <svg
-        className="h-5 w-5 mr-2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        viewBox="0 0 24 24"
+    <>
+      <button
+        className="flex items-center text-primary hover:text-accent transition-colors duration-300 focus:outline-none"
+        onClick={handleBackClick}
       >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span className="font-medium">Voltar</span>
-    </button>
+        <ArrowBackIcon className="mr-2" fontSize="large" />
+        <span className="font-medium text-lg">Voltar</span>
+      </button>
+
+      {showModalOnBack && (
+        <Modal
+          isOpen={showModal}
+          title="Confirmação"
+          content="Você tem certeza que deseja voltar? Todas as informações não salvas serão perdidas."
+          onCancel={handleCancelBack}
+          onConfirm={handleConfirmBack}
+        />
+      )}
+    </>
   );
 };
 
-export default BotaoVoltar;
+export default BackButton;
