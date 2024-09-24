@@ -1,16 +1,13 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
-import Modal from '../../components/Modal';
+import BotaoVoltar from '../../components//BackButton/index';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import axios from 'axios';
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { FormDataContext } from '../../contexts/FormDataContext';
-
-// Remova a importação direta do arquivo SVG
 
 interface FormData {
   nomeEmpresa: string;
@@ -46,8 +43,6 @@ const vendedorSchema = z.object({
 
 const CadastroFerroVelho: React.FC = () => {
   const navigate = useNavigate();
-  const [showModal, setShowModal] = useState(false);
-
   const { cadastroFerroVelho, setCadastroFerroVelho } = useContext(FormDataContext);
 
   const {
@@ -94,23 +89,13 @@ const CadastroFerroVelho: React.FC = () => {
     navigate('/cadastro-representante');
   };
 
-  const handleBackClick = () => {
-    setShowModal(true);
-  };
-
-  const handleModalConfirm = () => {
-    setShowModal(false);
-    setCadastroFerroVelho({});
-    navigate('/');
-  };
-
-  const handleModalCancel = () => {
-    setShowModal(false);
-  };
-
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
-      {/* Usando a referência direta para a logo no caminho correto */}
+      {/* Botão Voltar no canto superior esquerdo */}
+      <div className="absolute top-6 left-6">
+        <BotaoVoltar />
+      </div>
+
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
@@ -222,19 +207,7 @@ const CadastroFerroVelho: React.FC = () => {
             </div>
           </form>
         </div>
-        <div className="flex justify-between mt-8">
-          <div className="w-80">
-            <Button
-              isFluid={true}
-              onClick={handleBackClick}
-              customClass="bg-gray-300 hover:bg-gray-400 text-gray-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-x-1"
-            >
-              <div className="flex items-center justify-center">
-                <ArrowBackIosIcon className="mr-2" />
-                Voltar
-              </div>
-            </Button>
-          </div>
+        <div className="flex justify-end mt-8">
           <div className="w-80">
             <Button
               isFluid={true}
@@ -245,13 +218,6 @@ const CadastroFerroVelho: React.FC = () => {
             </Button>
           </div>
         </div>
-        <Modal
-          isOpen={showModal}
-          title="Tem certeza que deseja voltar?"
-          content="Todas as informações não salvas serão perdidas."
-          onCancel={handleModalCancel}
-          onConfirm={handleModalConfirm}
-        />
       </div>
     </div>
   );
