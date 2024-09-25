@@ -1,9 +1,8 @@
-// src/pages/CadastroFerroVelho.tsx
 import React, { useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
-import BackButton from '../../components/BackButton'; // Importando o BackButton
+import BackButton from '../../components/BackButton'; 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -52,7 +51,7 @@ const CadastroFerroVelho: React.FC = () => {
     watch,
     setValue,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<FormData>({
     resolver: zodResolver(vendedorSchema),
     defaultValues: cadastroFerroVelho,
@@ -87,13 +86,21 @@ const CadastroFerroVelho: React.FC = () => {
   const onSubmit = (data: FormData) => {
     console.log('Dados do Vendedor:', data);
     setCadastroFerroVelho(data);
-    navigate('/');
+    navigate('/cadastro-representante'); 
   };
+
+  const handleBackClick = () => {
+    setCadastroFerroVelho({}); 
+    navigate('/'); 
+  };
+
+  const hasFormData = Object.keys(cadastroFerroVelho).length > 0;
+  const shouldShowModalOnBack = isDirty || hasFormData;
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
       <div className="absolute top-6 left-6">
-        <BackButton showModalOnBack={true} />
+        <BackButton showModalOnBack={shouldShowModalOnBack} onConfirmBack={handleBackClick} />
       </div>
 
       <div className="flex justify-center mb-6">
@@ -101,7 +108,7 @@ const CadastroFerroVelho: React.FC = () => {
       </div>
       <div className="w-full max-w-4xl">
         <div className="bg-white p-8 rounded-lg shadow-lg">
-          <form id="cadastro-ferro-velho-form">
+          <form id="cadastro-ferro-velho-form" onSubmit={handleSubmit(onSubmit)}>
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Cadastro Vendedor</h2>
             <div className="grid grid-cols-2 gap-x-12 gap-y-6">
               <div>

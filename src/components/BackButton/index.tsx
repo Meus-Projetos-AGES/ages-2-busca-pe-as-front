@@ -1,8 +1,7 @@
-// src/components/BackButton.tsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import Modal from '../Modal/index'; // Certifique-se de importar corretamente o componente Modal
+import Modal from '../Modal/index';
 
 interface BackButtonProps {
   showModalOnBack?: boolean;
@@ -17,21 +16,25 @@ const BackButton: React.FC<BackButtonProps> = ({ showModalOnBack = false, onConf
     if (showModalOnBack) {
       setShowModal(true);
     } else {
-      navigate(-1); // Navega para a página anterior sem modal
+      if (onConfirmBack) {
+        onConfirmBack(); 
+      } else {
+        navigate(-1); 
+      }
     }
   };
 
   const handleConfirmBack = () => {
     setShowModal(false);
     if (onConfirmBack) {
-      onConfirmBack(); // Executa a função personalizada passada como prop
+      onConfirmBack(); 
     } else {
-      navigate(-1); // Ação padrão se nenhuma função personalizada for fornecida
+      navigate(-1); 
     }
   };
 
   const handleCancelBack = () => {
-    setShowModal(false); // Fecha o modal sem navegar
+    setShowModal(false);
   };
 
   return (

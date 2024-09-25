@@ -1,9 +1,8 @@
-// src/pages/CadastroRepresentante.tsx
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
-import BackButton from '../../components/BackButton'; // Importando o BackButton atualizado
+import BackButton from '../../components/BackButton'; 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -50,17 +49,16 @@ const CadastroRepresentante: React.FC = () => {
   const onSubmit = (data: FormData) => {
     console.log('Dados do Representante:', data);
     setCadastroRepresentante(data);
-    // Navegue para a próxima página ou execute outras ações necessárias
+  
   };
 
   const handleConfirmBack = () => {
-    setCadastroRepresentante({}); // Limpa os dados do representante
-    navigate('/cadastro-ferrovelho'); // Navega de volta para a página CadastroFerroVelho
+    setCadastroRepresentante({});
+    navigate('/cadastro-ferrovelho'); 
   };
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
-      {/* BackButton com modal */}
       <div className="absolute top-6 left-6">
         <BackButton showModalOnBack={true} onConfirmBack={handleConfirmBack} />
       </div>
