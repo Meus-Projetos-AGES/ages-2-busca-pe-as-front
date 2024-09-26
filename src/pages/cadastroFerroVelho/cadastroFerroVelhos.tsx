@@ -1,11 +1,13 @@
-import { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
+import BackButton from '../../components/BackButton'; 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import axios from 'axios';
+import { FormDataContext } from '../../contexts/FormDataContext';
 
 interface FormData {
   nomeEmpresa: string;
@@ -26,21 +28,22 @@ const cepRegex = /^\d{8}$/;
 const telefoneRegex = /^\d{10,11}$/;
 
 const vendedorSchema = z.object({
-  nomeEmpresa: z.string().min(3, { message: "Nome da Empresa deve ter pelo menos 3 caracteres" }),
-  nomeFantasia: z.string().min(3, { message: "Nome Fantasia deve ter pelo menos 3 caracteres" }),
-  cnpj: z.string().regex(cnpjRegex, { message: "CNPJ deve ter 14 dígitos numéricos" }),
-  email: z.string().email({ message: "Email inválido" }),
-  telefone: z.string().regex(telefoneRegex, { message: "Telefone inválido" }),
-  cdv: z.string().min(1, { message: "CDV obrigatório" }),
-  cep: z.string().regex(cepRegex, { message: "CEP deve ter 8 dígitos numéricos" }),
-  endereco: z.string().min(1, { message: "Endereço obrigatório" }),
-  numero: z.string().min(1, { message: "Número obrigatório" }),
+  nomeEmpresa: z.string().min(3, { message: 'Nome da Empresa deve ter pelo menos 3 caracteres' }),
+  nomeFantasia: z.string().min(3, { message: 'Nome Fantasia deve ter pelo menos 3 caracteres' }),
+  cnpj: z.string().regex(cnpjRegex, { message: 'CNPJ deve ter 14 dígitos numéricos' }),
+  email: z.string().email({ message: 'Email inválido' }),
+  telefone: z.string().regex(telefoneRegex, { message: 'Telefone inválido' }),
+  cdv: z.string().min(1, { message: 'CDV obrigatório' }),
+  cep: z.string().regex(cepRegex, { message: 'CEP deve ter 8 dígitos numéricos' }),
+  endereco: z.string().min(1, { message: 'Endereço obrigatório' }),
+  numero: z.string().min(1, { message: 'Número obrigatório' }),
   complemento: z.string().optional(),
-  estado: z.string().min(1, { message: "Estado obrigatório" }),
+  estado: z.string().min(1, { message: 'Estado obrigatório' }),
 });
 
-const CadastroFerroVelho = () => {
+const CadastroFerroVelho: React.FC = () => {
   const navigate = useNavigate();
+  const { cadastroFerroVelho, setCadastroFerroVelho } = useContext(FormDataContext);
 
   const {
     register,
@@ -48,9 +51,10 @@ const CadastroFerroVelho = () => {
     watch,
     setValue,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<FormData>({
     resolver: zodResolver(vendedorSchema),
+    defaultValues: cadastroFerroVelho,
   });
 
   const cepValue = watch('cep');
@@ -80,17 +84,32 @@ const CadastroFerroVelho = () => {
   };
 
   const onSubmit = (data: FormData) => {
-    console.log('Formulário enviado com sucesso:', data);
-    navigate('/cadastro-representante');
+    console.log('Dados do Vendedor:', data);
+    setCadastroFerroVelho(data);
+    navigate('/cadastro-representante'); 
   };
+
+  const handleBackClick = () => {
+    setCadastroFerroVelho({}); 
+    navigate('/'); 
+  };
+
+  const hasFormData = Object.keys(cadastroFerroVelho).length > 0;
+  const shouldShowModalOnBack = isDirty || hasFormData;
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
+      <div className="absolute top-6 left-6">
+        <BackButton showModalOnBack={shouldShowModalOnBack} onConfirmBack={handleBackClick} />
+      </div>
+
+      <div className="flex justify-center mb-6">
+        <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
+      </div>
       <div className="w-full max-w-4xl">
         <div className="bg-white p-8 rounded-lg shadow-lg">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form id="cadastro-ferro-velho-form" onSubmit={handleSubmit(onSubmit)}>
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Cadastro Vendedor</h2>
-
             <div className="grid grid-cols-2 gap-x-12 gap-y-6">
               <div>
                 <h3 className="text-lg font-semibold mb-4">Informações básicas</h3>
@@ -101,6 +120,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Nome da Empresa"
                     register={register('nomeEmpresa')}
                     error={errors.nomeEmpresa?.message}
+                    autoComplete="organization"
                   />
                   <Input
                     label="Nome Fantasia"
@@ -108,6 +128,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Nome Fantasia"
                     register={register('nomeFantasia')}
                     error={errors.nomeFantasia?.message}
+                    autoComplete="organization"
                   />
                   <Input
                     label="CNPJ"
@@ -115,6 +136,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o CNPJ"
                     register={register('cnpj')}
                     error={errors.cnpj?.message}
+                    autoComplete="off"
                   />
                   <Input
                     label="Email"
@@ -123,6 +145,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Email"
                     register={register('email')}
                     error={errors.email?.message}
+                    autoComplete="email"
                   />
                   <Input
                     label="Telefone"
@@ -131,6 +154,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Telefone"
                     register={register('telefone')}
                     error={errors.telefone?.message}
+                    autoComplete="tel"
                   />
                   <Input
                     label="CDV"
@@ -138,6 +162,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o CDV"
                     register={register('cdv')}
                     error={errors.cdv?.message}
+                    autoComplete="off"
                   />
                 </div>
               </div>
@@ -150,6 +175,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o CEP"
                     register={register('cep')}
                     error={errors.cep?.message}
+                    autoComplete="postal-code"
                   />
                   <Input
                     label="Endereço"
@@ -157,6 +183,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Endereço"
                     register={register('endereco')}
                     error={errors.endereco?.message}
+                    autoComplete="street-address"
                   />
                   <Input
                     label="Número"
@@ -164,6 +191,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Número"
                     register={register('numero')}
                     error={errors.numero?.message}
+                    autoComplete="off"
                   />
                   <Input
                     label="Complemento"
@@ -171,6 +199,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Complemento"
                     register={register('complemento')}
                     error={errors.complemento?.message}
+                    autoComplete="off"
                   />
                   <Input
                     label="Estado"
@@ -178,6 +207,7 @@ const CadastroFerroVelho = () => {
                     placeholder="Digite o Estado"
                     register={register('estado')}
                     error={errors.estado?.message}
+                    autoComplete="address-level1"
                   />
                 </div>
               </div>
@@ -186,7 +216,11 @@ const CadastroFerroVelho = () => {
         </div>
         <div className="flex justify-end mt-8">
           <div className="w-80">
-            <Button isFluid={true} onClick={handleSubmit(onSubmit)}>
+            <Button
+              isFluid={true}
+              onClick={handleSubmit(onSubmit)}
+              customClass="bg-amber-500 hover:bg-amber-600 text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:translate-x-1"
+            >
               Próximo
             </Button>
           </div>
