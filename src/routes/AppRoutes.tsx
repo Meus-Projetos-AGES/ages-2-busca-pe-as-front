@@ -11,12 +11,12 @@ import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepres
 
 
 const AppRoutes = () => {
+  
   return (
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Login />} />
 
         <Route
           path="/admin"

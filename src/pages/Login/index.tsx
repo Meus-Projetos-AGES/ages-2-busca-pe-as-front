@@ -35,8 +35,12 @@ const Login = () => {
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
       window.location.href = "/cadastro-ferrovelho";
-    } catch (error: any) {
-      setErrorMessage(error.response?.data?.message || "Falha no login");
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        setErrorMessage(error.response?.data?.message || "Falha no login");
+      } else {
+        setErrorMessage("Falha no login");
+      }
     } finally {
       setIsLoading(false); // Finaliza o estado de carregamento
     }
