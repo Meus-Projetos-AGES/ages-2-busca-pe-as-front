@@ -3,7 +3,8 @@ import Input from "../../components/Input";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { jwtDecode } from "jwt-decode";
 
 const createUserFormSchema = z.object({
   email: z
@@ -24,6 +25,14 @@ const Login = () => {
   } = useForm<CreateUserFormData>({
     resolver: zodResolver(createUserFormSchema),
   });
+  
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if(token) {
+      localStorage.removeItem("token");
+    }
+  }
+  , []);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -34,9 +43,20 @@ const Login = () => {
       const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
-      window.location.href = "/cadastro-ferrovelho";
-    } catch (error: any) {
-      setErrorMessage(error.response?.data?.message || "Falha no login");
+      const decoded = jwtDecode(response.data.accessToken);
+  
+      if(decoded?.role === "admin") {
+        window.location.href = "/cadastro-ferrovelho";
+      } else {
+        window.location.href = "/home";
+      }
+      
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        setErrorMessage(error.response?.data?.message || "Falha no login");
+      } else {
+        setErrorMessage("Falha no login");
+      }
     } finally {
       setIsLoading(false); // Finaliza o estado de carregamento
     }
@@ -50,9 +70,9 @@ const Login = () => {
   return (
       <div className="flex h-screen justify-center items-center bg-amber-50">
         <div className="flex w-[80%] h-[80%] shadow-lg rounded-lg overflow-hidden">
-          <div className="w-1/2 bg-white flex flex-col justify-start items-center p-10">
+          <div className="w-1/2 bg-white flex flex-col justify-center items-center p-10">
             {/*Primeira metade da tela*/}
-            <h1 className="text-3xl font-bold mb-16 mt-20">Login</h1>
+            <h1 className="text-3xl font-bold mb-14">Login</h1>
             <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
               <div>
                 {/* Campo Email */}
@@ -95,10 +115,10 @@ const Login = () => {
 
           <div className="w-1/2 bg-orange-500 flex flex-col justify-center items-center">
             {/*Segunda metade da tela*/}
-            <div className="p-10 rounded-lg mb-6" style={{ marginTop: "100px" }}>
+            <div className="rounded-lg mb-16">
               <img src="/logoprojeto.png" alt="Logo" />
             </div>
-            <div className="mb-80 mt-4">
+            <div className="">
               <h2 className="text-2xl font-bold text-center text-white">
                 Bem-vindo <br /> de volta!
               </h2>

@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { Navigate } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -6,19 +8,21 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
-  const userRole = getUserRole(); 
-  console.log('User Role:', userRole);
-  console.log('Allowed Roles:', allowedRoles);
-
+  const token = localStorage.getItem('token');
+  if (!token) {
+    return <Navigate to="/" />;
+  }
+  
+  const decoded = jwtDecode(token);
+  
+  const userRole = decoded?.role;
+  
   if (!allowedRoles.includes(userRole)) {
+    console.log('Usuário não autorizado');
     return <Navigate to="/unauthorized" />;
   }
 
   return children;
-};
-
-const getUserRole = () => {
-  return localStorage.getItem('userRole') || 'guest'; 
 };
 
 export default ProtectedRoute;

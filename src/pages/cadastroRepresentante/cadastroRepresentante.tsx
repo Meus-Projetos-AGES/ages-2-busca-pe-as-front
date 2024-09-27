@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FormDataContext } from '../../contexts/FormDataContext';
+import axios from 'axios';
 
 interface FormData {
   nomeRepresentante: string;
@@ -35,7 +36,8 @@ const representanteSchema = z
 
 const CadastroRepresentante: React.FC = () => {
   const navigate = useNavigate();
-  const { cadastroRepresentante, setCadastroRepresentante } = useContext(FormDataContext);
+  const { cadastroRepresentante, cadastroFerroVelho, setCadastroRepresentante } = useContext(FormDataContext);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const {
     register,
@@ -46,10 +48,44 @@ const CadastroRepresentante: React.FC = () => {
     defaultValues: cadastroRepresentante,
   });
 
-  const onSubmit = (data: FormData) => {
-    console.log('Dados do Representante:', data);
-    setCadastroRepresentante(data);
+  const onSubmit = async (data: FormData) => {
+
+    const formattedData = {
+      user: {
+        username: data.nomeRepresentante,
+        email: data.email,
+        password: data.senha,
+        document_number: data.cpf,
+      },
+      seller_code: cadastroFerroVelho.cdv,
+      company_name: cadastroFerroVelho.nomeEmpresa,
+      trading_name: cadastroFerroVelho.nomeFantasia,
+      document_number: cadastroFerroVelho.cnpj,
+      email: cadastroFerroVelho.email,
+      phone_country_code: '+55',
+      phone_area_code: cadastroFerroVelho.telefone.slice(0,2),
+      phone_number: cadastroFerroVelho.telefone.slice(2,11),
+      street: cadastroFerroVelho.endereco,
+      neighborhood: cadastroFerroVelho.bairro,
+      number: cadastroFerroVelho.numero,
+      city: cadastroFerroVelho.cidade,
+      state: cadastroFerroVelho.estado,
+      complement: cadastroFerroVelho.complemento,
+      postal_code: cadastroFerroVelho.cep,
+    };
   
+    try {
+      setIsLoading(true);
+      const response = await axios.post(`http://localhost:3000/seller`, formattedData);
+      console.log('response: ', response)
+      alert('Usuário cadastrado com sucesso!');
+    } catch (error) {
+      console.log('error: ', error)
+    } finally {
+      setIsLoading(false); 
+    }
+  
+    setCadastroRepresentante(data);
   };
 
   const handleConfirmBack = () => {
@@ -66,7 +102,7 @@ const CadastroRepresentante: React.FC = () => {
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-4xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg">
           <form id="cadastro-form">
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Cadastro Representante</h2>
@@ -146,7 +182,7 @@ const CadastroRepresentante: React.FC = () => {
               onClick={handleSubmit(onSubmit)}
               customClass="bg-amber-500 hover:bg-amber-600 text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:translate-x-1"
             >
-              Próximo
+              {isLoading ? 'Carregando' : 'Cadastrar usuário'}
             </Button>
           </div>
         </div>
