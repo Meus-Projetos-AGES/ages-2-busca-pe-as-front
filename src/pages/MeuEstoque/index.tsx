@@ -2,7 +2,6 @@ import React from "react";
 import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
-import logo from "../../../public/logo.svg";
 
 function MeuEstoque() {
   return (
