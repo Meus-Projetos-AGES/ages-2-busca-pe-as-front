@@ -1,8 +1,7 @@
 import { Routes, Route } from "react-router-dom";
-import Home from "../pages/Home";
+import HomeFerroVelho from "../pages/HomeFerroVelho";
 import Login from "../pages/Login";
 import ProtectedRoute from "./ProtectedRoute";
-import ProtectedPage from "../pages/ProtectedExample";
 import NotFound from "../pages/NotFound";
 import Unauthorized from "../pages/Unauthorized";
 import Layout from "../layouts/Layout";
@@ -15,19 +14,24 @@ const AppRoutes = () => {
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/meu-estoque" element={<MeuEstoque />} />
+        <Route path="/" element={<Login />} />
 
         <Route
-          path="/admin"
+          path="/home"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
-              <ProtectedPage />
+            <ProtectedRoute allowedRoles={["default", "admin"]}>
+              <HomeFerroVelho />
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path="/meu-estoque"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <MeuEstoque />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/cadastro-ferrovelho"
           element={
