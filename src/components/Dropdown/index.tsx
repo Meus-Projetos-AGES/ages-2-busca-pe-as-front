@@ -90,15 +90,15 @@ const Dropdown: React.FC<DropdownProps> = ({ description, options, enableSearch 
   return (
     <div 
       ref={dropdownRef} 
-      className="relative w-full max-w-sm mx-auto"
+      className="relative w-full max-w-sm h-full min-h-10 mx-auto"
       onMouseEnter={() => disabled && setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
       >
       <button
         onClick={toggleDropdown}
-        className={`w-full flex justify-between items-center rounded-full ${
+        className={`pl-4 w-full min-h-10 flex justify-between items-center rounded-full ${
           disabled ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-100'
-        } text-gray-700 p-4 shadow-md focus:outline-none`}
+        } text-gray-700 shadow-md focus:outline-none`}
       >
         {selectedOption ? selectedOption : description}
         <div>
