@@ -8,14 +8,13 @@ import Unauthorized from "../pages/Unauthorized";
 import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
-import MeuEstoque from "../pages/MeuEstoque";
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
-        <Route path="/" element={<MeuEstoque />} />
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
 
         <Route
