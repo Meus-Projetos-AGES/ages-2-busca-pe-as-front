@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
+import HomeFerroVelho from '../pages/HomeFerroVelho';
 import Login from '../pages/Login';
 import ProtectedRoute from './ProtectedRoute';
 import ProtectedPage from '../pages/ProtectedExample';
@@ -16,6 +17,15 @@ const AppRoutes = () => {
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
         <Route path="/" element={<Login />} />
+
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute allowedRoles={['seller']}>
+              <HomeFerroVelho />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/admin"
