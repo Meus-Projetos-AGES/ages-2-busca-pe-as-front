@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useState } from "react";
+import { jwtDecode } from "jwt-decode";
 
 const createUserFormSchema = z.object({
   email: z
@@ -34,7 +35,14 @@ const Login = () => {
       const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
-      window.location.href = "/cadastro-ferrovelho";
+      const decoded = jwtDecode(response.data.accessToken);
+  
+      if(decoded?.role === "admin") {
+        window.location.href = "/cadastro-ferrovelho";
+      } else {
+        window.location.href = "/home";
+      }
+      
     } catch (error) {
       if (axios.isAxiosError(error)) {
         setErrorMessage(error.response?.data?.message || "Falha no login");
