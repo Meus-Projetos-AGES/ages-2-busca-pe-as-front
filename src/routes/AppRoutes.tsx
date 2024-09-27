@@ -11,6 +11,7 @@ import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepres
 
 
 const AppRoutes = () => {
+  
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -20,17 +21,8 @@ const AppRoutes = () => {
         <Route
           path="/home"
           element={
-            <ProtectedRoute allowedRoles={['seller']}>
+            <ProtectedRoute allowedRoles={['default', 'admin']}>
               <HomeFerroVelho />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <ProtectedPage />
             </ProtectedRoute>
           }
         />
