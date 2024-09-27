@@ -21,17 +21,8 @@ const AppRoutes = () => {
         <Route
           path="/home"
           element={
-            <ProtectedRoute allowedRoles={['seller']}>
+            <ProtectedRoute allowedRoles={['default', 'admin']}>
               <HomeFerroVelho />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <ProtectedPage />
             </ProtectedRoute>
           }
         />

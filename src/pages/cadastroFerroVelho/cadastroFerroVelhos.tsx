@@ -20,7 +20,9 @@ interface FormData {
   endereco: string;
   numero: string;
   complemento?: string;
+  cidade: string;
   estado: string;
+  bairro: string;
 }
 
 const cnpjRegex = /^\d{14}$/;
@@ -33,12 +35,14 @@ const vendedorSchema = z.object({
   cnpj: z.string().regex(cnpjRegex, { message: 'CNPJ deve ter 14 dígitos numéricos' }),
   email: z.string().email({ message: 'Email inválido' }),
   telefone: z.string().regex(telefoneRegex, { message: 'Telefone inválido' }),
-  cdv: z.string().min(1, { message: 'CDV obrigatório' }),
+  cdv: z.string().min(1, { message: 'CDV é obrigatório' }),
   cep: z.string().regex(cepRegex, { message: 'CEP deve ter 8 dígitos numéricos' }),
-  endereco: z.string().min(1, { message: 'Endereço obrigatório' }),
-  numero: z.string().min(1, { message: 'Número obrigatório' }),
+  endereco: z.string().min(1, { message: 'Endereço é obrigatório' }),
+  numero: z.string().min(1, { message: 'Número é obrigatório' }),
   complemento: z.string().optional(),
-  estado: z.string().min(1, { message: 'Estado obrigatório' }),
+  bairro: z.string().min(1, { message: 'Bairro é obrigatório' }),
+  cidade: z.string().min(1, { message: 'Cidade é obrigatório' }),
+  estado: z.string().min(1, { message: 'Estado é obrigatório' }),
 });
 
 const CadastroFerroVelho: React.FC = () => {
@@ -74,11 +78,13 @@ const CadastroFerroVelho: React.FC = () => {
         setValue('endereco', data.logradouro);
         setValue('estado', data.uf);
         setValue('complemento', data.complemento || '');
+        setValue('bairro', data.bairro || '');
+        setValue('cidade', data.localidade || '');
         setError('cep', {});
       } else {
         setError('cep', { type: 'manual', message: 'CEP não encontrado' });
       }
-    } catch (error) {
+    } catch {
       setError('cep', { type: 'manual', message: 'Erro ao buscar o CEP' });
     }
   };
@@ -106,7 +112,7 @@ const CadastroFerroVelho: React.FC = () => {
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-4xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg">
           <form id="cadastro-ferro-velho-form" onSubmit={handleSubmit(onSubmit)}>
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Cadastro Vendedor</h2>
@@ -199,6 +205,22 @@ const CadastroFerroVelho: React.FC = () => {
                     placeholder="Digite o Complemento"
                     register={register('complemento')}
                     error={errors.complemento?.message}
+                    autoComplete="off"
+                  />
+                  <Input
+                    label="Bairro"
+                    name="bairro"
+                    placeholder="Digite o Bairro"
+                    register={register('bairro')}
+                    error={errors.bairro?.message}
+                    autoComplete="off"
+                  />
+                  <Input
+                    label="Cidade"
+                    name="cidade"
+                    placeholder="Digite a Cidade"
+                    register={register('cidade')}
+                    error={errors.cidade?.message}
                     autoComplete="off"
                   />
                   <Input
