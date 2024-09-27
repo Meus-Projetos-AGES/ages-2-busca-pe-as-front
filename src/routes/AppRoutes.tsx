@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import Home from '../pages/Home';
+import HomeFerroVelho from '../pages/HomeFerroVelho';
 import ProtectedRoute from './ProtectedRoute';
 import ProtectedPage from '../pages/ProtectedExample';
 import NotFound from '../pages/NotFound';
@@ -13,7 +13,7 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomeFerroVelho />} />
 
         <Route
           path="/admin"

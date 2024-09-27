@@ -4,7 +4,7 @@ interface ButtonProps extends React.HTMLProps<HTMLButtonElement> {
     icon?: string;  
   }
   
-  export default function Button({
+  export default function ButtonHome({
     isFluid = false,
     disabled = false,
     children,
@@ -14,7 +14,7 @@ interface ButtonProps extends React.HTMLProps<HTMLButtonElement> {
   }: ButtonProps) {
     return (
         <button
-          className={`bg-amber-500 text-white text-xl font-poppins border-none rounded-3xl  ${
+          className={`bg-[#FF8E29] text-white text-xl font-poppins border-none rounded-3xl  ${
             isFluid ? "w-full" : "w-auto"
           } p-10 ${customClass}`}  
           onClick={onClick}
