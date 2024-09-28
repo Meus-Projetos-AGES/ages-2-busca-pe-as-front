@@ -31,11 +31,11 @@ const HomeParcialAdmin: React.FC = () => {
                     onChange={handleChange}
                     placeholder="Pesquisar"
                 />
-                <Button className = "bg-accent text-white rounded-full w-80">Cadastrar Vendedor</Button>
+                <Button className = "bg-accent text-whitegirounded-full w-80">Cadastrar Vendedor</Button>
             </div>
             
             <div className="overflow-x-auto mx-auto max-w-7xl w-full bg-white p-5 rounded-lg shadow-md">
-                <table className="w-full border-collapse border border-gray-300">
+                <table className="min-w-80 border-collapse border border-gray-300">
                     <thead>
                         <tr>
                             <th className="border border-gray-300 p-2 text-left">CDV</th>
