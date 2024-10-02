@@ -4,24 +4,51 @@ import BackButton from "../../components/BackButton";
 import Dropdown from "../../components/Dropdown";
 import AddPieceButton from "../../components/AddPieceButton";
 import Button from "../../components/Button";
+import axios from "axios"; // Assuming axios is used for HTTP requests
 
 const CadastroCarro = () => {
+  const [carData, setCarData] = useState({
+    marca: "",
+    ano: "",
+    valor: "",
+    modelo: "",
+    data_de_compra: ""
+  });
+
   const [pieceForms, setPieceForms] = useState([
-    { nome: "", preco: "", observacao: "" },
+    { nome: "", preco: "", observacao: "" }
   ]);
 
   const handleAddPieceClick = () => {
     setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "" }]);
   };
 
-  const handleInputChange = (
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleInputChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const newPieceForms = [...pieceForms];
     newPieceForms[index][name as keyof (typeof newPieceForms)[0]] = value;
     setPieceForms(newPieceForms);
+  };
+
+  const handleCarInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCarData({
+      ...carData,
+      [name]: value
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post("/api/cadastroCarro", {
+        carData,
+        pieceForms
+      });
+      console.log("Car data submitted successfully:", response.data);
+    } catch (error) {
+      console.error("Error submitting car data:", error);
+    }
   };
 
   return (
@@ -35,7 +62,7 @@ const CadastroCarro = () => {
       </div>
       <div className="w-full max-w-4xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg">
-          <form id="cadastro-form">
+          <form id="cadastro-form" onSubmit={handleSubmit}>
             <h2 className="text-2xl font-bold text-black mb-6">
               Adicionar Carro
             </h2>
@@ -48,24 +75,37 @@ const CadastroCarro = () => {
                   <Dropdown
                     description={"Marca"}
                     options={["Honda", "Fiat", "Renaut"]}
+                    name="marca"
+                    value={carData.marca}
+                    onChange={handleCarInputChange}
                   />
                   <Dropdown
                     description={"Ano"}
                     options={["2019", "2020", "2021"]}
+                    name="ano"
+                    value={carData.ano}
+                    onChange={handleCarInputChange}
                   />
                   <Input
                     name="valor"
                     placeholder="Valor"
+                    value={carData.valor}
+                    onChange={handleCarInputChange}
                     autoComplete="2.000,00"
                   />
                   <Dropdown
                     description={"Modelo"}
                     options={["Honda", "Fiat", "Renaut"]}
+                    name="modelo"
+                    value={carData.modelo}
+                    onChange={handleCarInputChange}
                   />
                   <Input
                     name="data_de_compra"
                     type="date"
                     placeholder="Data de Compra"
+                    value={carData.data_de_compra}
+                    onChange={handleCarInputChange}
                     autoComplete="2024"
                   />
                 </div>
@@ -117,6 +157,7 @@ const CadastroCarro = () => {
             <Button
               isFluid={true}
               customClass="bg-amber-500 hover:bg-amber-600 text-white transition-all duration-300 shadow-md hover:shadow-lg transform hover:translate-x-1"
+              onClick={handleSubmit}
             >
               Cadastrar Veículo
             </Button>
