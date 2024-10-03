@@ -8,6 +8,7 @@ import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
+import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 
 const AppRoutes = () => {
   return (
@@ -32,6 +33,16 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/parcial-admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <HomeParcialAdmin />
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/cadastro-ferrovelho"
           element={

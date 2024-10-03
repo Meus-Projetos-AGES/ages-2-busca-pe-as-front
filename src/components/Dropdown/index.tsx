@@ -32,9 +32,10 @@ interface DropdownProps {
   onOptionSelect?: (option: string) => void;
   disabled?: boolean;  // Atributo para desabilitar o dropdown
   tooltipMessage?: string;  // Atributo para exibir uma explicação
+  customClass?: string;
 }
 
-const Dropdown: React.FC<DropdownProps> = ({ description, options, enableSearch = true, onOptionSelect, disabled = false, tooltipMessage = '' }) => {
+const Dropdown: React.FC<DropdownProps> = ({ description, options, enableSearch = true, onOptionSelect, disabled = false, tooltipMessage = '', customClass = '' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [filteredOptions, setFilteredOptions] = useState<string[]>(options);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -96,15 +97,12 @@ const Dropdown: React.FC<DropdownProps> = ({ description, options, enableSearch 
       >
       <button
         onClick={toggleDropdown}
-        className={`w-full flex justify-between items-center rounded-full ${
+        className={`flex justify-between items-center rounded-full ${
           disabled ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-100'
-        } text-gray-700 p-4 shadow-md focus:outline-none`}
+        }p-4 ${customClass}`}
       >
         {selectedOption ? selectedOption : description}
-        <div>
-
           {isOpen ? <ExpandLessIcon/> : <ExpandMoreIcon/> }
-        </div>
       </button>
 
       {/* Tooltip (explicação) */}
