@@ -2,11 +2,16 @@ import React, { useState, useEffect, useRef } from "react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import { UseFormRegisterReturn } from "react-hook-form";
+
+interface option {
+  value: string;
+  label: string;
+}
 interface DropdownProps {
-  description: string;
-  options: string[];
+  placeholder: string;
+  options: option[];
   enableSearch?: boolean;
-  onOptionSelect?: (option: string) => void;
+  onOptionSelect?: (option: option) => void;
   disabled?: boolean; // Atributo para desabilitar o dropdown
   tooltipMessage?: string; // Atributo para exibir uma explicação
   label?: string;
@@ -17,7 +22,7 @@ interface DropdownProps {
 }
 
 const Dropdown: React.FC<DropdownProps> = ({
-  description,
+  placeholder,
   options,
   enableSearch = true,
   onOptionSelect,
@@ -28,8 +33,8 @@ const Dropdown: React.FC<DropdownProps> = ({
   tooltipMessage = "",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [filteredOptions, setFilteredOptions] = useState<string[]>(options);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [filteredOptions, setFilteredOptions] = useState<option[]>(options);
+  const [selectedOption, setSelectedOption] = useState<option | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [showTooltip, setShowTooltip] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -40,7 +45,7 @@ const Dropdown: React.FC<DropdownProps> = ({
       setFilteredOptions(options);
     } else {
       const filtered = options.filter((option) =>
-        option.toLowerCase().includes(searchTerm.toLowerCase())
+        option.label.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredOptions(filtered);
     }
@@ -63,12 +68,12 @@ const Dropdown: React.FC<DropdownProps> = ({
   }, [dropdownRef]);
 
   // This function handles the selection of an option
-  const handleOptionSelect = (option: string) => {
-    setSelectedOption(option);
+  const handleOptionSelect = (value: option) => {
+    setSelectedOption(value);
     setIsOpen(false);
     // If there is a callback function, call it
     if (onOptionSelect) {
-      onOptionSelect(option);
+      onOptionSelect(value);
     }
   };
 
@@ -104,7 +109,7 @@ const Dropdown: React.FC<DropdownProps> = ({
               error ? "border-red-500" : "border-gray-300"
             } rounded-full focus:outline-none`}
         >
-          {selectedOption ? selectedOption : description}
+          {selectedOption ? selectedOption.label : placeholder}
           <div className="max-h-5">{isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}</div>
         </button>
 
@@ -137,7 +142,7 @@ const Dropdown: React.FC<DropdownProps> = ({
                     onClick={() => handleOptionSelect(option)}
                     className="cursor-pointer py-3 px-4 hover:bg-gray-100"
                   >
-                    {option}
+                    {option.label}
                   </li>
                 ))
               ) : (

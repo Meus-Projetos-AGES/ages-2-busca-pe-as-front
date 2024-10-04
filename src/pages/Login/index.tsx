@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
+import { DecodedToken } from "../../dtos/decodedToken";
 
 const createUserFormSchema = z.object({
   email: z
@@ -40,10 +41,10 @@ const Login = () => {
   const loginUser = async (data: CreateUserFormData) => {
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/auth/sign_in`, data);
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
-      const decoded = jwtDecode(response.data.accessToken);
+      const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
   
       if(decoded?.role === "admin") {
         window.location.href = "/cadastro-ferrovelho";

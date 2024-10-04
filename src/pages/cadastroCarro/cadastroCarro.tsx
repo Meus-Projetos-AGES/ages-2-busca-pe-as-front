@@ -8,6 +8,9 @@ import Button from "../../components/Button";
 import axios from "axios";
 import CloseIcon from "@mui/icons-material/Close";
 import { z } from "zod";
+import api from "../../services/api";
+import { DecodedToken } from "../../dtos/decodedToken";
+import { jwtDecode } from "jwt-decode";
 
 const carSchema = z.object({
   marca: z.string().min(1, { message: "Marca é obrigatória" }),
@@ -28,7 +31,13 @@ const pieceSchema = z.object({
 interface partDto {
   nome: string;
   preco: string;
+  id: string;
   observacao?: string;
+}
+
+interface optionDto {
+  label: string;
+  value: string;
 }
 
 const CadastroCarro = () => {
@@ -41,14 +50,14 @@ const CadastroCarro = () => {
   });
 
   const [pieceForms, setPieceForms] = useState<partDto[]>([
-    { nome: "", preco: "", observacao: "" },
+    { nome: "", preco: "", observacao: "", id: "" },
   ]);
 
   const [carErrors, setCarErrors] = useState<any>({});
   const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "", id: "" }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -82,6 +91,9 @@ const CadastroCarro = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    console.log('carData:', carData);
+    console.log('pieceForms:', pieceForms);
 
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {
@@ -110,14 +122,39 @@ const CadastroCarro = () => {
       setPieceErrors([]);
     }
 
+    const formattedData = {
+      model: {
+        enumerator: carData.modelo,
+        brand: carData.marca,
+      },
+      release_year: carData.ano,
+      cost: parseFloat(carData.valor),
+      purchase_date: carData.data_de_compra,
+      parts: pieceForms.map((piece) => ({
+        part_type: piece.nome,
+        description: piece.observacao,
+        price: parseFloat(piece.preco),
+      })),
+    };
+  
     try {
-      const response = await axios.post("/api/cadastroCarro", {
-        carData,
-        pieceForms,
-      });
-      console.log("Car data submitted successfully:", response.data);
+      
+      const token = localStorage.getItem('token');
+      
+      const decoded = jwtDecode<DecodedToken>(token);
+      
+      
+      const response = await api.post(`/seller/${decoded.id}/cars`, formattedData);
+
+  
+      if (response.status !== 201) {
+        throw new Error('Failed to submit data');
+      }
+  
+      // Handle successful submission
     } catch (error) {
-      console.error("Error submitting car data:", error);
+      console.error('Error submitting data:', error);
+      // Handle error
     }
   };
 
@@ -144,14 +181,14 @@ const CadastroCarro = () => {
                 <div className="grid grid-cols-3 gap-x-12 gap-y-6 ">
                   <div>
                     <Dropdown
-                      description={"Marca"}
-                      options={["Honda", "Fiat", "Renaut"]}
+                      placeholder={"Marca"}
+                      options={[{ label: "Honda", value: "Honda" }, { label: "Fiat", value: "Fiat" }, { label: "Renaut", value: "Renaut" }]}
                       name="marca"
                       value={carData.marca}
-                      onOptionSelect={(value: string) =>
+                      onOptionSelect={(option: optionDto) =>
                         handleCarInputChange({
-                          target: { name: "marca", value },
-                        } as React.ChangeEvent<HTMLInputElement>)
+                          target: { name: "marca", value: option.value },
+                        } as unknown as React.ChangeEvent<HTMLInputElement>)
                       }
                     />
                     {carErrors.marca && (
@@ -160,14 +197,14 @@ const CadastroCarro = () => {
                   </div>
                   <div>
                     <Dropdown
-                      description={"Ano"}
-                      options={["2019", "2020", "2021"]}
+                      placeholder={"Ano"}
+                      options={[{ label: "2020", value: "2020" }, { label: "2021", value: "2021" }, { label: "2022", value: "2022" }]}
                       name="ano"
                       value={carData.ano}
-                      onOptionSelect={(value: string) =>
+                      onOptionSelect={(option: optionDto) =>
                         handleCarInputChange({
-                          target: { name: "ano", value },
-                        } as React.ChangeEvent<HTMLInputElement>)
+                          target: { name: "ano", value: option.value },
+                        } as unknown as React.ChangeEvent<HTMLInputElement>)
                       }
                     />
                     {carErrors.ano && (
@@ -189,14 +226,14 @@ const CadastroCarro = () => {
 
                   <div>
                     <Dropdown
-                      description={"Modelo"}
-                      options={["Honda", "Fiat", "Renaut"]}
+                      placeholder={"Modelo"}
+                      options={[{ label: "Civic", value: "Civic" }, { label: "Uno", value: "Uno" }, { label: "Kwid", value: "Kwid" }]}
                       name="modelo"
                       value={carData.modelo}
-                      onOptionSelect={(value: string) =>
+                      onOptionSelect={(option: optionDto) =>
                         handleCarInputChange({
-                          target: { name: "modelo", value },
-                        } as React.ChangeEvent<HTMLInputElement>)
+                          target: { name: "modelo", value: option.value },
+                        } as unknown as React.ChangeEvent<HTMLInputElement>)
                       }
                     />
                     {carErrors.modelo && (
@@ -242,14 +279,14 @@ const CadastroCarro = () => {
                   <div className="grid grid-cols-3 gap-x-12 gap-y-6 ">
                     <div>
                       <Dropdown
-                        description={"Nome da peça"}
-                        options={["Porta", "Janela", "Renaut"]}
+                        placeholder={"Nome da peça"}
+                        options={[{ label: "Motor", value: "1" }, { label: "Pneu", value: "2" }, { label: "Bateria", value: "3" }]}
                         name="nome"
                         value={form.nome}
-                        onOptionSelect={(value: string) =>
+                        onOptionSelect={(option: optionDto) =>
                           handleInputChange(index, {
-                            target: { name: "nome", value },
-                          } as React.ChangeEvent<HTMLInputElement>)
+                            target: { name: "nome", value: option.value },
+                          } as unknown as React.ChangeEvent<HTMLInputElement>)
                         }
                       />
                       {pieceErrors[index]?.nome && (
