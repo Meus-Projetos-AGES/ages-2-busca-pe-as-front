@@ -61,7 +61,7 @@ const HomeParcialAdmin: React.FC = () => {
 
     
     return (
-        <div className="relative flex flex-col justify-center items-center min-h-screen bg-orange-100">
+        <div className="relative flex-col items-center min-h-screen bg-orange-100">
                 <Header 
                 leftComponent = {leftComponent}
                 centerComponent = {centerComponent}
