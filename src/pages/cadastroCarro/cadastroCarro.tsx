@@ -60,8 +60,8 @@ const CadastroCarro = () => {
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
-      <div className="w-full max-w-4xl py-5">
-        <div className="bg-white p-8 rounded-lg shadow-lg">
+      <div className="w-full max-w-7xl py-5">
+        <div className="bg-white p-8 rounded-lg shadow-lg max-h-[75vh] overflow-y-scroll">
           <form id="cadastro-form" onSubmit={handleSubmit}>
             <h2 className="text-2xl font-bold text-black mb-6">
               Adicionar Carro
