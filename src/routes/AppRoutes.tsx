@@ -8,6 +8,7 @@ import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
+import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 
 const AppRoutes = () => {
   return (
@@ -24,6 +25,16 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/cadastro-caroo"
+          element={
+            <ProtectedRoute allowedRoles={["default", "admin"]}>
+              <CadastroCarro />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/meu-estoque"
           element={

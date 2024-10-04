@@ -5,7 +5,7 @@ interface AddPieceButtonProps {
 
 const AddPieceButton = ({ onClick, disabled = false }: AddPieceButtonProps) => {
   return (
-    <div className="flex justify-center mb-4">
+    <div className="flex justify-center w-full">
       <button
         onClick={onClick}
         disabled={disabled}
@@ -15,7 +15,7 @@ const AddPieceButton = ({ onClick, disabled = false }: AddPieceButtonProps) => {
               ? "cursor-not-allowed border-gray-300 text-gray-400"
               : "cursor-pointer border-[#8c9b96] text-[#7eccb3]"
           }
-          w-[50rem] max-w-[40rem] py-[0.5rem] mt-[1rem]
+          w-full py-2 mt-4
           border-2 border-[#E1E1E1] bg-white 
           text-center text-2xl text-[#6F757E] font-normal rounded-lg 
           transition-colors duration-300 ease-in-out

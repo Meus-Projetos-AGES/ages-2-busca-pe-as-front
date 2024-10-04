@@ -13,7 +13,6 @@ interface DropdownProps {
   error?: string;
   name?: string;
   value?: string;
-  onChange?: (value: string) => void;
   register?: UseFormRegisterReturn;
 }
 
@@ -74,7 +73,9 @@ const Dropdown: React.FC<DropdownProps> = ({
   };
 
   // Função para alternar a abertura do dropdown, verificando se está desabilitado
-  const toggleDropdown = () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const toggleDropdown = (e: any) => {
+    e.preventDefault()
     if (!disabled) {
       setIsOpen(!isOpen);
     } else {
@@ -134,7 +135,7 @@ const Dropdown: React.FC<DropdownProps> = ({
                   <li
                     key={index}
                     onClick={() => handleOptionSelect(option)}
-                    className="cursor-pointer p-4 hover:bg-gray-100"
+                    className="cursor-pointer py-3 px-4 hover:bg-gray-100"
                   >
                     {option}
                   </li>
