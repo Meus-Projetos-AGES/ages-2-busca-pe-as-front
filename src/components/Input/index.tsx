@@ -12,6 +12,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   id?: string;
   error?: string;
   autoComplete?: string;
+  borderRadius?: string;
 }
 
 const Input = ({
@@ -24,6 +25,7 @@ const Input = ({
   register,
   error = '',
   autoComplete,
+  borderRadius = 'rounded-full',
   ...rest
 }: InputProps) => {
   const inputId = id || name;
@@ -44,8 +46,8 @@ const Input = ({
           autoComplete={autoComplete}
           {...register}
           className={`w-full px-4 py-2 text-sm bg-gray-100 text-gray-900 border ${
-            error ? 'border-red-500' : 'border-gray-300'
-          } rounded-full focus:outline-none focus:border-green-600`}
+              error ? 'border-red-500' : 'border-gray-300'
+          } ${borderRadius} focus:outline-none focus:border-green-600`}
           {...rest}
         />
         {icon && (
