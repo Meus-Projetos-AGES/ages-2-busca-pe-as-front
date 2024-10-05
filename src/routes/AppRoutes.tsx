@@ -8,6 +8,7 @@ import Unauthorized from '../pages/Unauthorized';
 import Layout from '../layouts/Layout';
 import CadastroFerrosVelhos from '../pages/cadastroFerroVelho/cadastroFerroVelhos';
 import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepresentante';
+import CarCardSearch from '../components/CarCardSearch/index';
 
 
 const AppRoutes = () => {
@@ -42,6 +43,13 @@ const AppRoutes = () => {
             <ProtectedRoute allowedRoles={['admin']}>
               <CadastroRepresentante />
             </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/carcardsearch"
+          element={
+              <CarCardSearch name={'Rebimboca da parafuseta'} price={'R$60,00'} model={'Corolla'} year={2022} />
           }
         />
 
