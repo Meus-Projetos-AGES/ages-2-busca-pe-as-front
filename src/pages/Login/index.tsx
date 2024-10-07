@@ -35,13 +35,15 @@ const Login = () => {
   }
   , []);
 
+  console.log('.env: ', import.meta.env.VITE_API_URL)
+  
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const loginUser = async (data: CreateUserFormData) => {
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`${process.env.REACT_APP_API_URL}/auth/sign_in`, data);
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/sign_in`, data);
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
       const decoded = jwtDecode<DecodedToken>(response.data.accessToken);

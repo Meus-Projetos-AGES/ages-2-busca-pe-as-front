@@ -29,7 +29,7 @@ const AppRoutes = () => {
         />
 
         <Route
-          path="/cadastro-caroo"
+          path="/cadastro-carro"
           element={
             <ProtectedRoute allowedRoles={["default", "admin"]}>
               <CadastroCarro />

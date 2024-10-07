@@ -124,12 +124,11 @@ const CadastroCarro = () => {
 
     const formattedData = {
       model: {
-        enumerator: carData.modelo,
-        brand: carData.marca,
+        model_id: carData.modelo,
       },
       release_year: carData.ano,
       cost: parseFloat(carData.valor),
-      purchase_date: carData.data_de_compra,
+      purchase_date: "01/01/2002",
       parts: pieceForms.map((piece) => ({
         part_type: piece.nome,
         description: piece.observacao,
@@ -140,6 +139,10 @@ const CadastroCarro = () => {
     try {
       
       const token = localStorage.getItem('token');
+      
+      if (!token) {
+        throw new Error('No token found');
+      }
       
       const decoded = jwtDecode<DecodedToken>(token);
       
@@ -227,7 +230,7 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Modelo"}
-                      options={[{ label: "Civic", value: "Civic" }, { label: "Uno", value: "Uno" }, { label: "Kwid", value: "Kwid" }]}
+                      options={[{ label: "Civic", value: "1" }, { label: "Uno", value: "2" }, { label: "Kwid", value: "3" }]}
                       name="modelo"
                       value={carData.modelo}
                       onOptionSelect={(option: optionDto) =>

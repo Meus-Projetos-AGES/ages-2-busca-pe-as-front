@@ -1,22 +1,14 @@
 import axios from 'axios';
-import dotenv from 'dotenv';
 
-// Carrega as variáveis do .env
-dotenv.config();
-
-// Crie uma instância do Axios
-
-const token = localStorage.getItem('token');
-  
-console.log(token);
+console.log(import.meta.env.API_URL);
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL,
+  baseURL: import.meta.env.VITE_API_URL,  // Acessa a variável de ambiente
   timeout: 10000,
   headers: {
-    'Authorization': `Bearer ${token}`,
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
     'Content-Type': 'application/json',
-  }
+  },
 });
 
 export default api;
