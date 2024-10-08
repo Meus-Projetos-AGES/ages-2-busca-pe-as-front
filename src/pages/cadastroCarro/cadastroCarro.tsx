@@ -94,9 +94,6 @@ const CadastroCarro = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('carData:', carData);
-    console.log('pieceForms:', pieceForms);
-
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {
       setCarErrors(carValidation.error.flatten().fieldErrors);
