@@ -10,6 +10,7 @@ import { z } from "zod";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
+import { useNavigate } from "react-router-dom";
 
 const carSchema = z.object({
   marca: z.string().min(1, { message: "Marca é obrigatória" }),
@@ -51,6 +52,8 @@ const CadastroCarro = () => {
   const [pieceForms, setPieceForms] = useState<partDto[]>([
     { nome: "", preco: "", observacao: "", id: "" },
   ]);
+  
+  const navigate = useNavigate();
 
   const [carErrors, setCarErrors] = useState<any>({});
   const [pieceErrors, setPieceErrors] = useState<any[]>([]);
@@ -152,6 +155,8 @@ const CadastroCarro = () => {
       if (response.status !== 201) {
         throw new Error('Failed to submit data');
       }
+      
+      navigate('/home');
   
       // Handle successful submission
     } catch (error) {
