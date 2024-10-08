@@ -5,7 +5,6 @@ import BackButton from "../../components/BackButton";
 import Dropdown from "../../components/Dropdown";
 import AddPieceButton from "../../components/AddPieceButton";
 import Button from "../../components/Button";
-import axios from "axios";
 import CloseIcon from "@mui/icons-material/Close";
 import { z } from "zod";
 import api from "../../services/api";
@@ -124,13 +123,13 @@ const CadastroCarro = () => {
 
     const formattedData = {
       model: {
-        model_id: carData.modelo,
+        model_id: Number(carData.modelo),
       },
       release_year: carData.ano,
       cost: parseFloat(carData.valor),
-      purchase_date: "01/01/2002",
+      purchase_date: carData.data_de_compra,
       parts: pieceForms.map((piece) => ({
-        part_type: piece.nome,
+        part_type_id: Number(piece.nome),
         description: piece.observacao,
         price: parseFloat(piece.preco),
       })),

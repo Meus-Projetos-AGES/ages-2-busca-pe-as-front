@@ -22,7 +22,7 @@ const AppRoutes = () => {
         <Route
           path="/home"
           element={
-            <ProtectedRoute allowedRoles={["default", "admin"]}>
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <HomeFerroVelho />
             </ProtectedRoute>
           }
@@ -31,7 +31,7 @@ const AppRoutes = () => {
         <Route
           path="/cadastro-carro"
           element={
-            <ProtectedRoute allowedRoles={["default", "admin"]}>
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <CadastroCarro />
             </ProtectedRoute>
           }
@@ -40,7 +40,7 @@ const AppRoutes = () => {
         <Route
           path="/meu-estoque"
           element={
-            <ProtectedRoute allowedRoles={["default"]}>
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <MeuEstoque />
             </ProtectedRoute>
           }

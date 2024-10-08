@@ -34,7 +34,7 @@ const Home: React.FC = () => {
         <div className="flex flex-row gap-14 justify-center items-center">
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/cadastro-carro")}
             icon="carro.svg"
           >
             <span className="text-center text-sm mb-1">Cadastrar Veículo</span>
