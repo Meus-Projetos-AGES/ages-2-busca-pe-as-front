@@ -219,6 +219,7 @@ const CadastroCarro = () => {
                     <Input
                       name="valor"
                       placeholder="Valor"
+                      type="number"
                       value={carData.valor}
                       onChange={handleCarInputChange}
                       autoComplete="2.000,00"
@@ -302,7 +303,7 @@ const CadastroCarro = () => {
                     <div>
                       <Input
                         name="preco"
-                        type="text"
+                        type="number"
                         placeholder="Preço"
                         value={form.preco}
                         onChange={(e) => handleInputChange(index, e)}
