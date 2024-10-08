@@ -30,6 +30,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   error,
   label,
   name,
+  value,
   tooltipMessage = "",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,6 +39,14 @@ const Dropdown: React.FC<DropdownProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [showTooltip, setShowTooltip] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (value) {
+      const option = options.find((option) => option.value === value);
+      setSelectedOption(option || null);
+    }
+  }
+  , [value, options]);
 
   // Handle filtering options based on search term
   useEffect(() => {
