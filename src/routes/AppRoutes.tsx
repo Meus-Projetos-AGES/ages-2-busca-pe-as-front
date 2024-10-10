@@ -1,11 +1,12 @@
-import { Routes, Route } from "react-router-dom";
-import HomeFerroVelho from "../pages/HomeFerroVelho";
-import Login from "../pages/Login";
-import ProtectedRoute from "./ProtectedRoute";
-import NotFound from "../pages/NotFound";
-import Layout from "../layouts/Layout";
-import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
-import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
+import { Routes, Route } from 'react-router-dom';
+import HomeFerroVelho from '../pages/HomeFerroVelho';
+import Login from '../pages/Login';
+import LoginMecanico from '../pages/LoginMecanico';
+import ProtectedRoute from './ProtectedRoute';
+import NotFound from '../pages/NotFound';
+import Layout from '../layouts/Layout';
+import CadastroFerrosVelhos from '../pages/cadastroFerroVelho/cadastroFerroVelhos';
+import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepresentante';
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
@@ -15,6 +16,7 @@ const AppRoutes = () => {
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
+        <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
         
         {/* <Route path="/cad" element={<CadastroCarro />} /> */}
