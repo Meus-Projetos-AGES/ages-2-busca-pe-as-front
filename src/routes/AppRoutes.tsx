@@ -3,35 +3,53 @@ import HomeFerroVelho from '../pages/HomeFerroVelho';
 import Login from '../pages/Login';
 import LoginMecanico from '../pages/LoginMecanico';
 import ProtectedRoute from './ProtectedRoute';
-import ProtectedPage from '../pages/ProtectedExample';
 import NotFound from '../pages/NotFound';
-import Unauthorized from '../pages/Unauthorized';
 import Layout from '../layouts/Layout';
 import CadastroFerrosVelhos from '../pages/cadastroFerroVelho/cadastroFerroVelhos';
 import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepresentante';
-
+import MeuEstoque from "../pages/MeuEstoque";
+import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 
 const AppRoutes = () => {
-  
   return (
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
-        <Route path="/" element={<LoginMecanico />} />
+        <Route path="/mecanico" element={<LoginMecanico />} />
+        <Route path="/" element={<Login />} />
+        
+        {/* <Route path="/cad" element={<CadastroCarro />} /> */}
 
         <Route
           path="/home"
           element={
-            <ProtectedRoute allowedRoles={['default', 'admin']}>
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <HomeFerroVelho />
             </ProtectedRoute>
           }
         />
 
         <Route
+          path="/cadastro-carro"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <CadastroCarro />
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/meu-estoque"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <MeuEstoque />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/cadastro-ferrovelho"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <CadastroFerrosVelhos />
             </ProtectedRoute>
           }
@@ -40,14 +58,13 @@ const AppRoutes = () => {
         <Route
           path="/cadastro-representante"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
+            <ProtectedRoute allowedRoles={["admin"]}>
               <CadastroRepresentante />
             </ProtectedRoute>
           }
         />
 
         {/* Exemplo de rota catch all e não autorizada */}
-        <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

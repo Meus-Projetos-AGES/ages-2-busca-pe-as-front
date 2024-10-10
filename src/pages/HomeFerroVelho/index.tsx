@@ -1,6 +1,5 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/Button";
 import BackButton from "../../components/BackButton";
 import ButtonHome from "../../components/ButtonHome";
 
@@ -35,7 +34,7 @@ const Home: React.FC = () => {
         <div className="flex flex-row gap-14 justify-center items-center">
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/cadastro-carro")}
             icon="carro.svg"
           >
             <span className="text-center text-sm mb-1">Cadastrar Veículo</span>
@@ -43,7 +42,7 @@ const Home: React.FC = () => {
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/meu-estoque")}
             icon="estoque.svg"
           >
             <span className="text-center text-sm mb-1">Ver Estoque</span>
