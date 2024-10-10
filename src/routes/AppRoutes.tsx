@@ -35,7 +35,9 @@ const AppRoutes = () => {
         <Route
           path="/parcial-admin"
           element={
+            <ProtectedRoute allowedRoles={["admin"]}>
               <HomeParcialAdmin />
+            </ProtectedRoute>
           }
         />
 
