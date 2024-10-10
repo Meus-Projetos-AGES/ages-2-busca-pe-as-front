@@ -16,7 +16,6 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   autoComplete?: string;
   borderRadius?: string;
-  onClickIcon?: ()=>void;
 }
 
 const Input = ({
@@ -30,7 +29,6 @@ const Input = ({
   error = '',
   autoComplete,
   borderRadius = 'rounded-full',
-  onClickIcon,
   ...rest
 }: InputProps) => {
   const inputId = id || name;
