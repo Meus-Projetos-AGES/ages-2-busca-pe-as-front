@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import HistoryIcon from '@mui/icons-material/History';
@@ -7,15 +8,22 @@ import HistoryIcon from '@mui/icons-material/History';
 interface IconButtonProps {
   icon: React.ElementType; // Expect a Material-UI icon component
   label: string;
+  route: string; // Add a route prop
 }
 
-const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label }) => {
+const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(route);
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center p-2">
+    <div className="flex flex-col items-center justify-center p-2" onClick={handleClick}>
       <Icon className="text-orange-500 text-3xl" />
       <span className="mt-1 text-orange-500 text-xs font-semibold flex justify-center items-center">
         {label}
-    </span>
+      </span>
     </div>
   );
 };
@@ -27,14 +35,17 @@ const IconMenu: React.FC = () => {
       <IconButton 
         icon={SearchIcon} 
         label="Buscar peças" 
+        route="/search" // Add the route
       />
       <IconButton 
         icon={ShoppingCartIcon} 
         label="Carrinho de Compras" 
+        route="/cart" // Add the route
       />
       <IconButton 
         icon={HistoryIcon} 
         label="Histórico de Compras" 
+        route="/history" // Add the route
       />
     </div>
   );
