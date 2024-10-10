@@ -1,6 +1,9 @@
 // components/Input/index.tsx
 
+import { useState } from 'react';
 import { UseFormRegisterReturn } from 'react-hook-form';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   type?: string;
@@ -13,6 +16,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   autoComplete?: string;
   borderRadius?: string;
+  onClickIcon?: ()=>void;
 }
 
 const Input = ({
@@ -26,10 +30,12 @@ const Input = ({
   error = '',
   autoComplete,
   borderRadius = 'rounded-full',
+  onClickIcon,
   ...rest
 }: InputProps) => {
   const inputId = id || name;
-
+  const [passwordState, setPasswordState] = useState(true)
+  
   return (
     <div className="flex flex-col w-full">
       {label && (
@@ -40,7 +46,7 @@ const Input = ({
       <div className="relative">
         <input
           id={inputId}
-          type={type}
+          type={passwordState ? type : "text"}
           name={name}
           placeholder={placeholder}
           autoComplete={autoComplete}
@@ -50,7 +56,13 @@ const Input = ({
           } ${borderRadius} focus:outline-none`}
           {...rest}
         />
-        {icon && (
+        {type === "password" &&  (
+          <span className="absolute right-4 top-1/2 transform -translate-y-1/2" onClick={()=>setPasswordState(!passwordState)}>
+           {passwordState ? <VisibilityOffIcon htmlColor='#6F757E' fontSize="medium"/>:<VisibilityIcon htmlColor='#6F757E' fontSize='medium'/>}
+          </span>
+        )
+      }
+        {icon && type !== "password" && (
           <span className="absolute right-4 top-1/2 transform -translate-y-1/2">
             <img src={icon} alt="icon" className="h-5 w-5" />
           </span>
