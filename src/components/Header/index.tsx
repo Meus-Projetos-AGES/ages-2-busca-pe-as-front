@@ -13,7 +13,7 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <div
-      className={`flex p-6 bg-orange-100 border-border max-w-screen-lg mx-auto ${customClass}`}
+      className={`flex p-6 bg-orange-100 border-border max-w-7xl mx-auto ${customClass}`}
     >
       <div className="text-left flex items-center">{leftComponent}</div>
       <div className="flex-1 items-center">{centerComponent}</div>
