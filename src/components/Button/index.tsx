@@ -1,6 +1,6 @@
 // components/Button/index.tsx
 
-import React from 'react';
+import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isFluid?: boolean;
@@ -12,15 +12,15 @@ const Button: React.FC<ButtonProps> = ({
   disabled = false,
   children,
   onClick,
-  customClass = '',
-  type = 'button',
+  customClass = "",
+  type = "button",
   ...rest
 }) => {
   return (
     <button
       type={type}
       className={`${
-        isFluid ? 'w-full' : 'w-auto'
+        isFluid ? "w-full" : "w-auto"
       } p-3 rounded-3xl ${customClass}`}
       onClick={onClick}
       disabled={disabled}
