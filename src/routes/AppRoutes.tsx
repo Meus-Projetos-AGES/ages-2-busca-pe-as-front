@@ -28,18 +28,14 @@ const AppRoutes = () => {
         <Route
           path="/meu-estoque"
           element={
-            <ProtectedRoute allowedRoles={["default"]}>
               <MeuEstoque />
-            </ProtectedRoute>
           }
         />
 
         <Route
           path="/parcial-admin"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
               <HomeParcialAdmin />
-            </ProtectedRoute>
           }
         />
 
@@ -60,6 +56,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+
 
         {/* Exemplo de rota catch all e não autorizada */}
         <Route path="/unauthorized" element={<Unauthorized />} />

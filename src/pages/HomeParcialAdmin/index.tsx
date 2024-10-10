@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import Input from "../../components/Input";
-import Dropdown from "../../components/Dropdown";
 import Button from "../../components/Button";
 import Header from "../../components/Header";
 import { useNavigate } from "react-router-dom";
@@ -27,6 +26,27 @@ const HomeParcialAdmin: React.FC = () => {
     const vendedores: Vendedor[] = [
         { cdv: '00001', nome: "New User Premium Support" },
         { cdv: '00002', nome: "Regular User Support" },
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
+        {cdv: '00003', nome: "Junkyard"},
         {cdv: '00003', nome: "Junkyard"}
     ];
 
@@ -42,33 +62,24 @@ const HomeParcialAdmin: React.FC = () => {
             />
         </div>
     );
-
-    const opcoes: string[] = [
-        "Meu perfil", "Sair"
-    ]
            
     // Dropdown suspeito
     const rightComponent = (
     <div>
-        <Dropdown
-            description="Super Admin"
-            options = {opcoes}
-            customClass="bg-transparent w-40"
-            enableSearch = {false}
-        ></Dropdown>
+        <Button customClass = "bg-transparent" >Super Admin</Button>
     </div>
     );
 
     
     return (
-        <div className="relative flex-col items-center min-h-screen bg-orange-100">
+        <div className="relative flex-col items-center min-h-screen bg-[#FFF4EA] pb-6">
                 <Header 
                 leftComponent = {leftComponent}
                 centerComponent = {centerComponent}
                 rightComponent = {rightComponent}
                 customClass="w-full mx-auto space-between space-x-20 p-6 place-items-center bg-transparent"
                 />
-            <div className="overflow-x-auto mx-auto max-w-screen-lg w-full bg-white p-5 rounded-lg shadow-md">
+            <div className="overflow-x-auto mx-auto max-w-7xl w-full bg-white p-5 rounded-lg shadow-md">
                 <table className="min-w-80 border-collapse border border-gray-300 w-full">
                     <thead>
                         <tr>
