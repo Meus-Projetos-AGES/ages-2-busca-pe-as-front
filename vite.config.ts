@@ -2,16 +2,18 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-    },
-  },
+export default defineConfig(({mode})=>{
+  return {
+    plugins: [react()],
+    server: {
+      proxy: mode === 'development' ? {
+        '/api': {
+          target: 'http://localhost:3000', // URL do seu back-end local
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
+      } : undefined,
+    }
+  }
 })
