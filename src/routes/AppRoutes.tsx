@@ -3,12 +3,12 @@ import HomeFerroVelho from "../pages/HomeFerroVelho";
 import Login from "../pages/Login";
 import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
-import Unauthorized from "../pages/Unauthorized";
 import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
+import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 
 const AppRoutes = () => {
   return (
@@ -16,19 +16,33 @@ const AppRoutes = () => {
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
         <Route path="/" element={<Login />} />
+        
+        {/* <Route path="/cad" element={<CadastroCarro />} /> */}
 
         <Route
           path="/home"
           element={
-            <ProtectedRoute allowedRoles={["default", "admin"]}>
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <HomeFerroVelho />
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/cadastro-carro"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <CadastroCarro />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/meu-estoque"
           element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <MeuEstoque />
+            </ProtectedRoute>
           }
         />
 
@@ -61,7 +75,6 @@ const AppRoutes = () => {
 
 
         {/* Exemplo de rota catch all e não autorizada */}
-        <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
