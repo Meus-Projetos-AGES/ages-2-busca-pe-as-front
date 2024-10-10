@@ -18,10 +18,6 @@ const HomeParcialAdmin: React.FC = () => {
         setSearchTerm(e.target.value);
     };
 
-    function onClick(){
-        navigate("/cadastro-ferrovelho")
-    }    
-
     // Lista de vendedores (apenas um mock do que vai ser puxado do back)
     const vendedores: Vendedor[] = [
         { cdv: '00001', nome: "New User Premium Support" },
@@ -87,7 +83,7 @@ const HomeParcialAdmin: React.FC = () => {
                             <th className="border border-gray-300 p-2 text-left">
                                 <div className="flex justify-between items-center">
                                     Nome 
-                                    <Button className="bg-accent text-white rounded-full w-60 h-10" onClick = {onClick}>Cadastrar Vendedor</Button>
+                                    <Button className="bg-accent text-white rounded-full w-60 h-10" onClick = {()=>navigate("/cadastro-ferrovelho")}>Cadastrar Vendedor</Button>
                                 </div>
                             </th>
                         </tr>

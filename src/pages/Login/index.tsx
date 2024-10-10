@@ -52,7 +52,7 @@ const Login = () => {
       
   
       if(decoded?.role === "admin") {
-        navigate("/cadastro-ferrovelho");
+        navigate("/parcial-admin");
       } else {
         navigate("/home");
       }
