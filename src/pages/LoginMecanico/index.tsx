@@ -75,7 +75,7 @@ const Login = () => {
       <div className="mb-12 mt-10">
         <img src="/logoprojeto.png" alt="Logo" className="rounded-full size-24" />
       </div>
-      <div className="flex w-[80%] h-fit shadow-lg rounded-lg overflow-hidden bg-white flex-col justify-center items-center p-10">
+      <div className="flex w-[88%] h-fit shadow-lg rounded-lg overflow-hidden bg-white flex-col justify-center items-center p-10">
         {/*Primeira metade da tela*/}
         <h1 className="text-3xl font-bold mb-3">Entrar</h1>
         <div className="mb-7 flex gap-1">

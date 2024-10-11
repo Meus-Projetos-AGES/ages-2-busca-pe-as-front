@@ -2,6 +2,9 @@ import { Routes, Route } from 'react-router-dom';
 import HomeFerroVelho from '../pages/HomeFerroVelho';
 import Login from '../pages/Login';
 import LoginMecanico from '../pages/LoginMecanico';
+import CadastroMecanico from '../pages/cadastroMecanico1';
+import CadastroMecanico2 from '../pages/cadastroMecanico2';
+import CadastroMecanico3 from '../pages/cadastroMecanico3';
 import ProtectedRoute from './ProtectedRoute';
 import NotFound from '../pages/NotFound';
 import Layout from '../layouts/Layout';
@@ -16,6 +19,9 @@ const AppRoutes = () => {
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
+        <Route path="/mecanico-cadastro3" element={<CadastroMecanico3 />} />
+        <Route path="/mecanico-cadastro2" element={<CadastroMecanico2 />} />
+        <Route path="/mecanico-cadastro" element={<CadastroMecanico />} />
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
         
