@@ -1,13 +1,20 @@
-import React from 'react'
+import React from "react";
 
 interface ProductCardProps {
   name: string;
   price: string;
   model: string;
   year: number;
+  onClick: () => void;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ name, price, model, year }) => {
+const ProductCard: React.FC<ProductCardProps> = ({
+  name,
+  price,
+  model,
+  year,
+  onClick,
+}) => {
   return (
     <div className="border rounded-lg p-4 shadow-sm max-w-xs">
       <div className="flex justify-between mb-2">
@@ -22,7 +29,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ name, price, model, year }) =
         <span>{model}</span>
         <span>{year}</span>
       </div>
-      <button className="mt-4 bg-[#FF8E29] text-white w-full py-2 rounded-lg flex justify-center items-center hover:bg-[#c0610e] transition">
+      <button
+        className="mt-4 bg-[#FF8E29] text-white w-full py-2 rounded-lg flex justify-center items-center hover:bg-[#c0610e] transition"
+        onClick={onClick}
+      >
         Adicionar ao carrinho
         <span className="ml-2">+</span>
       </button>
