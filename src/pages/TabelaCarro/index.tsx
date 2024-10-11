@@ -39,7 +39,7 @@ const TabelaCarro = () => {
         <img src="/logo.svg" alt="Logo" className="w-16 h-auto" />
       </div>
 
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-lg p-8 border border-gray-200">
+      <div className="w-full max-w-4xl bg-[#504F4B] rounded-lg shadow-lg p-8 border border-gray-200">
         <Componentetabela {...propsTabela} />
       </div>
     </div>
