@@ -9,9 +9,10 @@ interface IconButtonProps {
   icon: React.ElementType; // Expect a Material-UI icon component
   label: string;
   route: string; // Add a route prop
+  badgeCount?: number; // Add an optional badgeCount prop
 }
 
-const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route }) => {
+const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route, badgeCount }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -19,8 +20,13 @@ const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route }) => 
   };
 
   return (
-    <div className="flex flex-col items-center justify-center p-2" onClick={handleClick}>
+    <div className="relative flex flex-col items-center justify-center p-2" onClick={handleClick}>
       <Icon className="text-orange-500 text-3xl" />
+      {badgeCount !== undefined && (
+        <div className="absolute top-0 right-0 bg-orange-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs">
+          {badgeCount}
+        </div>
+      )}
       <span className="mt-1 text-orange-500 text-xs font-semibold flex justify-center items-center">
         {label}
       </span>
@@ -41,6 +47,7 @@ const IconMenu: React.FC = () => {
         icon={ShoppingCartIcon} 
         label="Carrinho de Compras" 
         route="/cart" // Add the route
+        badgeCount={5} // Example badge count
       />
       <IconButton 
         icon={HistoryIcon} 
