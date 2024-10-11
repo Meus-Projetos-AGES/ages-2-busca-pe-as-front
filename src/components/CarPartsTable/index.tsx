@@ -33,7 +33,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 }) => {
   return (
     <div className="bg-white p-8 rounded-lg shadow-md max-w-6xl mx-auto">
-      {/* Header Section */}
+      {/* Seção do Cabeçalho */}
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">Carro</h2>
         <h3 className="text-3xl font-bold text-gray-900">
@@ -41,7 +41,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </h3>
       </div>
 
-      {/* Summary Section */}
+      {/* Seção Resumo */}
       <div className="flex flex-wrap justify-between bg-gray-50 p-4 rounded-lg mb-6">
         <div className="flex flex-col mb-4 md:mb-0">
           <span className="text-sm text-gray-600">Peças cadastradas</span>
@@ -63,7 +63,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </div>
       </div>
 
-      {/* Table Section */}
+      {/* Seção da Tabela */}
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white shadow rounded-lg">
           <thead>
@@ -117,27 +117,45 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </table>
       </div>
 
-      {/* Footer Section */}
-      <div className="mt-6 flex flex-wrap justify-between items-start">
-        {/* Left Side */}
-        <div className="flex items-center">
-          <button className="bg-orange-500 text-white px-6 py-2 rounded-md shadow hover:bg-orange-600">
-            Editar
-          </button>
-          <p className="ml-6 text-lg text-gray-800">
-            Custo: <strong>R$ {cost}</strong>
-          </p>
-        </div>
+      {/* Seção do Rodapé */}
+      <div className="mt-6 flex items-start justify-between w-full">
+        {/* Botão Editar */}
+        <button className="bg-orange-500 text-white px-6 py-2 rounded-md shadow hover:bg-orange-600">
+          Editar
+        </button>
 
-        {/* Right Side */}
-        <div className="mt-4 md:mt-0 flex flex-col text-right">
-          <p className="text-lg text-gray-800">
-            Retorno total esperado: <strong>R$ {expectedReturn}</strong>
-          </p>
-          <p className="text-lg text-gray-800">
-            Retorno total atual:{' '}
-            <strong className="text-red-500">R$ {currentReturn}</strong>
-          </p>
+        {/* Custos e Retornos */}
+        <div className="flex items-start">
+          {/* Custos */}
+          <div className="flex items-center">
+            <p className="text-lg text-gray-800">
+              Custo: <strong>R$ {cost}</strong>
+            </p>
+          </div>
+
+          {/* Separador Vertical */}
+          <div className="border-l border-gray-300 mx-6 self-stretch"></div>
+
+          {/* Retornos */}
+          <div className="flex flex-col">
+            <p className="text-lg text-gray-800">
+              Retorno total esperado: <strong>R$ {expectedReturn}</strong>
+            </p>
+            <p className="text-lg text-gray-800">
+              Retorno total atual:{' '}
+              <strong
+                className={`${
+                  parseFloat(
+                    currentReturn.replace('.', '').replace(',', '.')
+                  ) >= 0
+                    ? 'text-green-500'
+                    : 'text-red-500'
+                }`}
+              >
+                R$ {currentReturn}
+              </strong>
+            </p>
+          </div>
         </div>
       </div>
     </div>
