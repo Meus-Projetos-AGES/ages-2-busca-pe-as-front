@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
+import { DecodedToken } from "../../dtos/decodedToken";
+import { useNavigate } from "react-router-dom";
 
 const createUserFormSchema = z.object({
   email: z
@@ -33,22 +35,26 @@ const Login = () => {
     }
   }
   , []);
-
+  
+  const navigate = useNavigate();
+  
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const loginUser = async (data: CreateUserFormData) => {
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
-      console.log("Login bem-sucedido:", response.data);
+      // const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/sign_in`, data);
+      const response = await axios.post(`/api/auth/sign_in`, data);
+
       localStorage.setItem("token", response.data.accessToken);
-      const decoded = jwtDecode(response.data.accessToken);
+      const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
+      
   
       if(decoded?.role === "admin") {
-        window.location.href = "/cadastro-ferrovelho";
+        navigate("/parcial-admin");
       } else {
-        window.location.href = "/home";
+        navigate("/home");
       }
       
     } catch (error) {

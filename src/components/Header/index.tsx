@@ -1,15 +1,23 @@
 interface HeaderProps {
-  leftComponent?: React.ReactNode;   
-  centerComponent?: React.ReactNode; 
-  rightComponent?: React.ReactNode;  
+  leftComponent?: React.ReactNode;
+  centerComponent?: React.ReactNode;
+  rightComponent?: React.ReactNode;
+  customClass?: string; // Adicionando customClass
 }
 
-const Header = ({ leftComponent, centerComponent, rightComponent }: HeaderProps) => {
+const Header = ({
+  leftComponent,
+  centerComponent,
+  rightComponent,
+  customClass = "",
+}: HeaderProps) => {
   return (
-    <div className="flex justify-between items-center p-6 bg-accent border-border">
-      <div className="flex-1 text-left">{leftComponent}</div>
-      <div className="flex-1 text-center">{centerComponent}</div>
-      <div className="flex-1 text-right">{rightComponent}</div>
+    <div
+      className={`flex p-6 bg-orange-100 border-border max-w-7xl mx-auto ${customClass}`}
+    >
+      <div className="text-left flex items-center">{leftComponent}</div>
+      <div className="flex-1 items-center">{centerComponent}</div>
+      <div className="text-right flex items-center">{rightComponent}</div>
     </div>
   );
 };
