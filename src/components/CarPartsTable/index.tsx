@@ -32,46 +32,103 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   currentReturn,
 }) => {
   return (
-    <div className="bg-[#FFF4EA] p-8 rounded-lg shadow-lg max-w-6xl mx-auto">
-      <h2 className="text-3xl font-bold text-gray-800 mb-2">Carro</h2>
-      <h3 className="text-4xl font-semibold text-[#2D2D2D] mb-4">
-        {carName} - {carYear}
-      </h3>
-      <div className="flex justify-between text-gray-500 mb-4">
-        <span>Peças cadastradas: <strong>{totalRegisteredParts}</strong></span>
-        <span>Comprado em: <strong>{purchaseDate}</strong></span>
-        <span>Peças vendidas: <strong>{totalSoldParts}</strong></span>
+    <div className="bg-white p-8 rounded-lg shadow-md max-w-6xl mx-auto">
+      <div className="mb-6">
+        <h2 className="text-2xl font-semibold text-gray-800">Carro</h2>
+        <h3 className="text-3xl font-bold text-gray-900">
+          {carName} - {carYear}
+        </h3>
       </div>
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <table className="w-full text-left">
+
+      <div className="flex flex-wrap justify-between bg-gray-50 p-4 rounded-lg mb-6">
+        <div className="flex flex-col mb-4 md:mb-0">
+          <span className="text-sm text-gray-600">Peças cadastradas</span>
+          <span className="text-xl font-semibold text-gray-800">
+            {totalRegisteredParts}
+          </span>
+        </div>
+        <div className="flex flex-col mb-4 md:mb-0">
+          <span className="text-sm text-gray-600">Comprado em</span>
+          <span className="text-xl font-semibold text-gray-800">
+            {purchaseDate}
+          </span>
+        </div>
+        <div className="flex flex-col">
+          <span className="text-sm text-gray-600">Peças vendidas</span>
+          <span className="text-xl font-semibold text-gray-800">
+            {totalSoldParts}
+          </span>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white shadow rounded-lg">
           <thead>
-            <tr className="text-gray-500 text-sm uppercase">
-              <th className="px-4 py-2 border-b-2 border-gray-200">Id da peça</th>
-              <th className="px-4 py-2 border-b-2 border-gray-200">Nome da peça</th>
-              <th className="px-4 py-2 border-b-2 border-gray-200">Status</th>
-              <th className="px-4 py-2 border-b-2 border-gray-200">Preço</th>
-              <th className="px-4 py-2 border-b-2 border-gray-200">Data</th>
+            <tr>
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                Id da peça
+              </th>
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                Nome da peça
+              </th>
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                Status
+              </th>
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                Preço
+              </th>
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                Data
+              </th>
             </tr>
           </thead>
-          <tbody className="text-gray-700">
+          <tbody>
             {parts.map((part) => (
-              <tr key={part.id} className="border-b hover:bg-gray-50">
-                <td className="px-4 py-2">{part.id}</td>
-                <td className="px-4 py-2">{part.name}</td>
-                <td className="px-4 py-2">{part.status}</td>
-                <td className="px-4 py-2">{`$ ${part.price}`}</td>
-                <td className="px-4 py-2">{part.date}</td>
+              <tr key={part.id} className="hover:bg-gray-50">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {part.id}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {part.name}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                  <span
+                    className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                      part.status === 'Vendido'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-yellow-100 text-yellow-800'
+                    }`}
+                  >
+                    {part.status}
+                  </span>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  R$ {part.price}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {part.date}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button className="mt-4 bg-orange-500 text-white px-4 py-2 rounded shadow hover:bg-orange-600">
+      </div>
+
+      <div className="mt-6 flex flex-wrap justify-between items-center">
+        <button className="bg-orange-500 text-white px-6 py-2 rounded-md shadow hover:bg-orange-600">
           Editar
         </button>
-        <div className="mt-6 flex justify-between items-center text-gray-700">
-          <p className="text-lg">Custo: <strong>R$ {cost}</strong></p>
-          <p className="text-lg">Retorno total esperado: <strong>R$ {expectedReturn}</strong></p>
-          <p className="text-lg">Retorno total atual: <strong className="text-red-500">R$ {currentReturn}</strong></p>
+        <div className="mt-4 md:mt-0 flex flex-col text-right">
+          <p className="text-lg text-gray-800">
+            Custo: <strong>R$ {cost}</strong>
+          </p>
+          <p className="text-lg text-gray-800">
+            Retorno total esperado: <strong>R$ {expectedReturn}</strong>
+          </p>
+          <p className="text-lg text-gray-800">
+            Retorno total atual:{' '}
+            <strong className="text-red-500">R$ {currentReturn}</strong>
+          </p>
         </div>
       </div>
     </div>
