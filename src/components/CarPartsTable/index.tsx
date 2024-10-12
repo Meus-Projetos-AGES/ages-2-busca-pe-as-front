@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '../../components/Button'; // Ajuste o caminho conforme necessário
 
 interface CarPart {
   id: string;
@@ -32,7 +33,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   currentReturn,
 }) => {
   return (
-    <div className="bg-white p-8 rounded-lg shadow-md max-w-6xl mx-auto">
+    <div className="bg-white p-4 rounded-lg shadow-md mx-auto w-[72.625rem] h-[44.125rem]">
       {/* Seção do Cabeçalho */}
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">Carro</h2>
@@ -68,26 +69,29 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         <table className="min-w-full bg-white shadow rounded-lg">
           <thead>
             <tr>
-              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-100 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Id da peça
               </th>
-              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-100 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Nome da peça
               </th>
-              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-100 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-100 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Preço
               </th>
-              <th className="px-6 py-3 border-b border-gray-200 bg-gray-50 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+              <th className="px-6 py-3 border-b border-gray-200 bg-gray-100 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                 Data
               </th>
             </tr>
           </thead>
           <tbody>
             {parts.map((part) => (
-              <tr key={part.id} className="hover:bg-gray-50">
+              <tr
+                key={part.id}
+                className="odd:bg-white even:bg-gray-200 hover:bg-gray-300"
+              >
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
                   {part.id}
                 </td>
@@ -119,10 +123,12 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
       {/* Seção do Rodapé */}
       <div className="mt-6 flex items-start justify-between w-full">
-        {/* Botão Editar */}
-        <button className="bg-orange-500 text-white px-6 py-2 rounded-md shadow hover:bg-orange-600">
+        {/* Botão Editar Maior */}
+        <Button
+          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[15rem] h-[3rem] text-lg font-bold"
+        >
           Editar
-        </button>
+        </Button>
 
         {/* Custos e Retornos */}
         <div className="flex items-start">
