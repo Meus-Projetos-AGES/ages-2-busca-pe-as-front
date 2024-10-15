@@ -44,26 +44,25 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
       {/* Seção Resumo */}
       <div className="flex flex-wrap justify-between bg-gray-50 p-4 rounded-lg mb-6">
-        <div className="flex flex-col mb-4 md:mb-0">
+        <div className="flex flex-col items-center mb-4 md:mb-0">
           <span className="text-sm text-gray-600">Peças cadastradas</span>
-          <span className="text-xl font-semibold text-gray-800">
+          <span className="text-xl font-semibold text-gray-800 mt-1">
             {totalRegisteredParts}
           </span>
         </div>
-        <div className="flex flex-col mb-4 md:mb-0">
+        <div className="flex flex-col items-center mb-4 md:mb-0">
           <span className="text-sm text-gray-600">Comprado em</span>
-          <span className="text-xl font-semibold text-gray-800">
+          <span className="text-xl font-semibold text-gray-800 mt-1">
             {purchaseDate}
           </span>
         </div>
-        <div className="flex flex-col">
+        <div className="flex flex-col items-center">
           <span className="text-sm text-gray-600">Peças vendidas</span>
-          <span className="text-xl font-semibold text-gray-800">
+          <span className="text-xl font-semibold text-gray-800 mt-1">
             {totalSoldParts}
           </span>
         </div>
       </div>
-
       {/* Seção da Tabela */}
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white shadow rounded-lg">
@@ -100,11 +99,10 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm">
                   <span
-                    className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      part.status === 'Vendido'
+                    className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${part.status === 'Vendido'
                         ? 'bg-green-100 text-green-800'
                         : 'bg-yellow-100 text-yellow-800'
-                    }`}
+                      }`}
                   >
                     {part.status}
                   </span>
@@ -123,9 +121,9 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
       {/* Seção do Rodapé */}
       <div className="mt-12 flex items-start justify-between w-full">
-        {/* Botão Editar Maior */}
+        {/* Botão Editar com bordas arredondadas de 30px */}
         <Button
-          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[16rem] h-[3rem] text-lg font-bold"
+          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[10.5rem] h-[2rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
         >
           Editar
         </Button>
@@ -150,13 +148,12 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
             <p className="text-lg text-gray-800">
               Retorno total atual:{' '}
               <strong
-                className={`${
-                  parseFloat(
-                    currentReturn.replace('.', '').replace(',', '.')
-                  ) >= 0
+                className={`${parseFloat(
+                  currentReturn.replace('.', '').replace(',', '.')
+                ) >= 0
                     ? 'text-green-500'
                     : 'text-red-500'
-                }`}
+                  }`}
               >
                 R$ {currentReturn}
               </strong>
