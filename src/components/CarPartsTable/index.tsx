@@ -122,10 +122,10 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
       </div>
 
       {/* Seção do Rodapé */}
-      <div className="mt-6 flex items-start justify-between w-full">
+      <div className="mt-12 flex items-start justify-between w-full">
         {/* Botão Editar Maior */}
         <Button
-          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[15rem] h-[3rem] text-lg font-bold"
+          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[16rem] h-[3rem] text-lg font-bold"
         >
           Editar
         </Button>
