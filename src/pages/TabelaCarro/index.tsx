@@ -22,8 +22,6 @@ const TabelaCarro = () => {
     carName: "Toyota Supra GT",
     carYear: "1999",
     purchaseDate: "6 de Agosto de 2024",
-    totalRegisteredParts: 7,
-    totalSoldParts: 3,
     cost: "2.000,00",
     expectedReturn: "3.686,00",
     currentReturn: "-1.086,00",
@@ -39,9 +37,7 @@ const TabelaCarro = () => {
         <img src="/logo.svg" alt="Logo" className="w-16 h-auto" />
       </div>
 
-      
-        <Componentetabela {...propsTabela} />
-      
+      <Componentetabela {...propsTabela} />
     </div>
   );
 };
