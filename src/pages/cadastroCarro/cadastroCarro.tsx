@@ -13,17 +13,17 @@ import { jwtDecode } from "jwt-decode";
 import { useNavigate } from "react-router-dom";
 
 const carSchema = z.object({
-  marca: z.string().min(1, { message: "Marca é obrigatória" }),
+  marca: z.number().min(1, { message: "Marca é obrigatória" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z.string().min(1, { message: "Modelo é obrigatório" }),
+  modelo: z.number().min(1, { message: "Modelo é obrigatório" }),
   data_de_compra: z
     .string()
     .min(1, { message: "Data de compra é obrigatória" }),
 });
 
 const pieceSchema = z.object({
-  nome: z.string().min(1, { message: "Nome da peça é obrigatório" }),
+  nome: z.number().min(1, { message: "Nome da peça é obrigatório" }),
   preco: z.string().min(1, { message: "Preço da peça é obrigatório" }),
   observacao: z.string().optional(),
 });
@@ -40,20 +40,9 @@ interface optionDto {
   value: string;
 }
 
-interface brandDto {
-  created_at:string;
-  enumerator:string;
-  id: Number;
-  updated_at:string;
-}
-
-interface modelDto {
-  label: string;
-  value: string;
-}
-
 const CadastroCarro = () => {
   const [carData, setCarData] = useState({
+    marca: "",
     ano: "",
     valor: "",
     modelo: "",
@@ -63,80 +52,76 @@ const CadastroCarro = () => {
   const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
   const [carPart, setCarPart] = useState<optionDto[] | []>([]);
   const [carModel, setCarModel] = useState<optionDto[] | []>([]);
-  
-  
+
   useEffect(() => {
     const fetchBrands = async () => {
-      const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
-      
-      console.log('response: ', data)
-      
+      const data = await api
+        .get(`/brand`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching brands: ", error));
+
       if (!data) {
-        return
+        return;
       }
-      
-      const brandAdated = data.map((item: { enumerator: string; id: string; }) => {
-        return (
-          {
+
+      const brandAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
             label: item.enumerator,
-            value: item.id
-          }
-        )
-      })
-      
-      console.log('response adapted: ', brandAdated)
-      
+            value: item.id,
+          };
+        }
+      );
+
       setCarBrand(brandAdated);
     };
-    
+
     const fetchParts = async () => {
-      const data = await api.get(`/part`).then((response) => response.data).catch((error) => console.error('Error fetching parts: ', error))
-      
-      console.log('response: ', data)
-      
+      const data = await api
+        .get(`/part`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching parts: ", error));
+
       if (!data) {
-        return
+        return;
       }
-      
-      const partAdated = data.map((item: { enumerator: string; id: string; }) => {
-        return (
-          {
+
+      const partAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
             label: item.enumerator,
-            value: item.id
-          }
-        )
-      })
-      
-      console.log('response adapted: ', partAdated)
-      
+            value: item.id,
+          };
+        }
+      );
+
       setCarPart(partAdated);
     };
-    
+
     fetchBrands();
-    fetchParts()
+    fetchParts();
   }, []);
-  
+
   useEffect(() => {
     const fetchModel = async () => {
-      const data = await api.get(`/brand/${carBrandSelected}/model`).then((response) => response.data).catch((error) => console.error('Error fetching models: ', error))
-      
-      console.log('response: ', data)
-      
+      const data = await api
+        .get(`/brand/${carBrandSelected}/model`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching models: ", error));
+
       if (!data) {
-        return
+        return;
       }
-      
-      const modelAdated = data.map((item: { enumerator: string; id: string; }) => {
-        return (
-          {
+
+      const modelAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
             label: item.enumerator,
-            value: item.id
-          }
-        )
-      })
-      
-      console.log('response model adapted: ', modelAdated)
-      
+            value: item.id,
+          };
+        }
+      );
+
       setCarModel(modelAdated);
     };
     if (carBrandSelected) {
@@ -147,14 +132,17 @@ const CadastroCarro = () => {
   const [pieceForms, setPieceForms] = useState<partDto[]>([
     { nome: "", preco: "", observacao: "", id: "" },
   ]);
-  
+
   const navigate = useNavigate();
 
   const [carErrors, setCarErrors] = useState<any>({});
   const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "", id: "" }]);
+    setPieceForms([
+      ...pieceForms,
+      { nome: "", preco: "", observacao: "", id: "" },
+    ]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -229,30 +217,30 @@ const CadastroCarro = () => {
         price: parseFloat(piece.preco),
       })),
     };
-  
-    try {
-      
-      const token = localStorage.getItem('token');
-      
-      if (!token) {
-        throw new Error('No token found');
-      }
-      
-      const decoded = jwtDecode<DecodedToken>(token);
-      
-      
-      const response = await api.post(`/seller/${decoded.id}/cars`, formattedData);
 
-  
-      if (response.status !== 201) {
-        throw new Error('Failed to submit data');
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("No token found");
       }
-      
-      navigate('/home');
-  
+
+      const decoded = jwtDecode<DecodedToken>(token);
+
+      const response = await api.post(
+        `/seller/${decoded.id}/cars`,
+        formattedData
+      );
+
+      if (response.status !== 201) {
+        throw new Error("Failed to submit data");
+      }
+
+      navigate("/home");
+
       // Handle successful submission
     } catch (error) {
-      console.error('Error submitting data:', error);
+      console.error("Error submitting data:", error);
       // Handle error
     }
   };
@@ -284,7 +272,13 @@ const CadastroCarro = () => {
                       options={carBrand}
                       name="marca"
                       value={carBrandSelected}
-                      onOptionSelect={(option: optionDto) => setCarBrandSelected(option.value)}
+                      onOptionSelect={(option: optionDto) =>{
+                        setCarBrandSelected(option.value);
+                        handleCarInputChange({
+                          target: { name: "marca", value: option.value },
+                        } as unknown as React.ChangeEvent<HTMLInputElement>)
+                      }
+                      }
                     />
                     {carErrors.marca && (
                       <p className="text-red-500 mt-1">{carErrors.marca}</p>
@@ -293,7 +287,11 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Ano"}
-                      options={[{ label: "2020", value: "2020" }, { label: "2021", value: "2021" }, { label: "2022", value: "2022" }]}
+                      options={[
+                        { label: "2020", value: "2020" },
+                        { label: "2021", value: "2021" },
+                        { label: "2022", value: "2022" },
+                      ]}
                       name="ano"
                       value={carData.ano}
                       onOptionSelect={(option: optionDto) =>
@@ -328,7 +326,10 @@ const CadastroCarro = () => {
                       value={carData.modelo}
                       onOptionSelect={(option: optionDto) =>
                         handleCarInputChange({
-                          target: { name: "modelo", value: option.value },
+                          target: {
+                            name: "modelo",
+                            value: option.value,
+                          },
                         } as unknown as React.ChangeEvent<HTMLInputElement>)
                       }
                     />

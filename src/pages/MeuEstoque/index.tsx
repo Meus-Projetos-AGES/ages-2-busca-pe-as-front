@@ -29,7 +29,7 @@ function MeuEstoque() {
         })
         .then((response) => {          
           // precisa fazer um adapter aqui para ajustar como é esperado pelo componente
-          
+          console.log('response: ', response.data)
           setStock(response.data);
           return response.data;
         })
@@ -43,7 +43,7 @@ function MeuEstoque() {
   }, []);
 
   return (
-    <div className="bg-orange-100">
+    <div className="bg-orange-100 min-h-screen">
       <Header
         leftComponent={<img src="logo.svg" alt="Logo" className="w-24 h-24" />}
         rightComponent={
