@@ -4,40 +4,44 @@ import { ContainerEstoque } from "../../components/ContainerEstoque";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
-import { useNavigate } from "react-router-dom";
-
-try {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("No token found");
-  }
-
-  const decoded = jwtDecode<DecodedToken>(token);
-
-  console.log(decoded);
-
-  const response = await api.get(`seller/3/cars`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-  });
-  console.log(response);
-
-  if (response.status !== 201) {
-    throw new Error("Failed to submit data");
-  }
-
-  // navigate('/home');
-
-  // Handle successful submission
-} catch (error) {
-  console.error("Error submitting data:", error);
-  // Handle error
-}
+import { useEffect, useState } from "react";
 
 function MeuEstoque() {
+  
+  const [stock, setStock] = useState([]);
+  
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("No token found");
+    }
+
+    const decoded = jwtDecode<DecodedToken>(token);
+
+    const getStock = async () => {
+      const response = await api
+        .get(`/seller/${decoded.id}/cars`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        })
+        .then((response) => {          
+          // precisa fazer um adapter aqui para ajustar como é esperado pelo componente
+          
+          setStock(response.data);
+          return response.data;
+        })
+        .catch((error) => {
+          console.error("Error submitting data:", error);
+        });
+        
+    };
+
+    getStock();
+  }, []);
+
   return (
     <div className="bg-orange-100">
       <Header
@@ -48,6 +52,22 @@ function MeuEstoque() {
         customClass="bg-orange-100"
       />
       <ContainerEstoque>
+        {
+          stock.map((car) => {
+            return (
+              <CarCard
+                idCar={car.id}
+                carName={car.name}
+                costs={car.costs}
+                currentReturn={car.currentReturn}
+                purchaseDate={car.purchaseDate}
+                registeredParts={car.registeredParts}
+                expectedReturn={car.expectedReturn}
+                soldParts={car.soldParts}
+              />
+            );
+          })
+        }
         <CarCard
           idCar="430439"
           carName="Celta"
