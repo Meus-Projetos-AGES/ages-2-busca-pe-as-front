@@ -40,18 +40,6 @@ interface optionDto {
   value: string;
 }
 
-interface brandDto {
-  created_at:string;
-  enumerator:string;
-  id: Number;
-  updated_at:string;
-}
-
-interface modelDto {
-  label: string;
-  value: string;
-}
-
 const CadastroCarro = () => {
   const [carData, setCarData] = useState({
     ano: "",
@@ -74,8 +62,6 @@ const CadastroCarro = () => {
     const fetchBrands = async () => {
       const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
       
-      console.log('response: ', data)
-      
       if (!data) {
         return
       }
@@ -89,15 +75,11 @@ const CadastroCarro = () => {
         )
       })
       
-      console.log('response adapted: ', brandAdated)
-      
       setCarBrand(brandAdated);
     };
     
     const fetchParts = async () => {
       const data = await api.get(`/part`).then((response) => response.data).catch((error) => console.error('Error fetching parts: ', error))
-      
-      console.log('response: ', data)
       
       if (!data) {
         return
@@ -112,8 +94,6 @@ const CadastroCarro = () => {
         )
       })
       
-      console.log('response adapted: ', partAdated)
-      
       setCarPart(partAdated);
     };
     
@@ -124,8 +104,6 @@ const CadastroCarro = () => {
   useEffect(() => {
     const fetchModel = async () => {
       const data = await api.get(`/brand/${carBrandSelected}/model`).then((response) => response.data).catch((error) => console.error('Error fetching models: ', error))
-      
-      console.log('response: ', data)
       
       if (!data) {
         return
@@ -139,8 +117,6 @@ const CadastroCarro = () => {
           }
         )
       })
-      
-      console.log('response model adapted: ', modelAdated)
       
       setCarModel(modelAdated);
     };
