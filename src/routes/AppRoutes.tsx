@@ -11,6 +11,7 @@ import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
+import LayoutMecanico from "../layouts/LayoutMecanico";
 
 const AppRoutes = () => {
   return (
@@ -20,14 +21,17 @@ const AppRoutes = () => {
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
         
+        
+      <Route element={<LayoutMecanico />}>
         <Route
-          path="/mecanico-busca"
+          path="/mecanico/busca"
           element={
             <ProtectedRoute allowedRoles={["buyer", "admin"]}>
               <VehiclePartSearch />
             </ProtectedRoute>
           }
         />
+      </Route>
 
 
         <Route

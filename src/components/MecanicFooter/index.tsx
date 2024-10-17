@@ -21,13 +21,13 @@ const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route, badge
 
   return (
     <div className="relative flex flex-col items-center justify-center p-2" onClick={handleClick}>
-      <Icon className="text-orange-500 text-3xl" />
+      <Icon className="text-orange-500" style={{ fontSize: 32 }} />
       {badgeCount !== undefined && (
-        <div className="absolute top-0 right-0 bg-orange-500 text-white rounded-full h-5 w-5 flex items-center justify-center text-xs">
+        <div className="absolute -top-1 -right-1 bg-orange-500 text-white rounded-full h-4 w-4 flex items-center justify-center text-xs">
           {badgeCount}
         </div>
       )}
-      <span className="mt-1 text-orange-500 text-xs font-semibold flex justify-center items-center">
+      <span className="mt-1 text-orange-500 hidden sm:flex text-xs font-semibold justify-center items-center">
         {label}
       </span>
     </div>
@@ -41,18 +41,18 @@ const IconMenu: React.FC = () => {
       <IconButton 
         icon={SearchIcon} 
         label="Buscar peças" 
-        route="/search" // Add the route
+        route="/mecanico/busca" // Add the route
       />
       <IconButton 
         icon={ShoppingCartIcon} 
         label="Carrinho de Compras" 
-        route="/cart" // Add the route
+        route="/mecanico/carrinho" // Add the route
         badgeCount={5} // Example badge count
       />
       <IconButton 
         icon={HistoryIcon} 
         label="Histórico de Compras" 
-        route="/history" // Add the route
+        route="/mecanico/historico" // Add the route
       />
     </div>
   );

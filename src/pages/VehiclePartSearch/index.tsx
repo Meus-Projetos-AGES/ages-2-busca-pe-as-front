@@ -157,7 +157,7 @@ const VehiclePartSearch = () => {
   };
 
   return (
-    <div className="flex flex-col items-center h-screen bg-orange-500">
+    <div className="flex flex-col items-center h-full bg-orange-500">
       <div className="w-full max-w-md flex-grow flex flex-col items-center p-4 overflow-hidden h-full">
         <div className="mb-6 mt-4">
           <img
@@ -263,7 +263,7 @@ const VehiclePartSearch = () => {
               className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full"
             >
               {!state.partsResult.length ? (
-                <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
                   <HourglassEmpty style={{ fontSize: 48 }} />
                   <span>Realize uma busca para ver os resultados</span>
                 </div>
@@ -286,23 +286,6 @@ const VehiclePartSearch = () => {
               )}
             </div>
           )}
-        </div>
-      </div>
-
-      <div className="w-full max-w-md flex-grow flex-col p-4 mt-auto">
-        <div className="flex justify-around w-full bg-white rounded-lg shadow-lg p-2">
-          <button className="flex-1 flex flex-col items-center text-orange-500">
-            <Search style={{ fontSize: 24 }} />
-            <span className="text-sm">Buscar peças</span>
-          </button>
-          <button className="flex-1 flex flex-col items-center text-orange-500">
-            <ShoppingCart style={{ fontSize: 24 }} />
-            <span className="text-sm">Carrinho de Compras</span>
-          </button>
-          <button className="flex-1 flex flex-col items-center text-orange-500">
-            <History style={{ fontSize: 24 }} />
-            <span className="text-sm">Histórico</span>
-          </button>
         </div>
       </div>
     </div>
