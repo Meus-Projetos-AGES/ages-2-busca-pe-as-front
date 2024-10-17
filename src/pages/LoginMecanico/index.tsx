@@ -52,7 +52,7 @@ const Login = () => {
       if(decoded?.role !== "buyer") {
         throw new Error("Usuário não é um mecânico");
       }
-      navigate("/mecanico-search");
+      navigate("/mecanico-busca");
       
 
     } catch (error) {

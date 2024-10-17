@@ -1,10 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useRef } from 'react';
-import Select from 'react-select';
-import { Search, ShoppingCart, History, HourglassEmpty } from '@mui/icons-material';
-import api from '../../services/api';
-import CarCardSearch from '../../components/CarCardSearch';
-import { CircularProgress } from '@mui/material';
+import { useState, useEffect, useRef } from "react";
+import Select from "react-select";
+import {
+  Search,
+  ShoppingCart,
+  History,
+  HourglassEmpty,
+  Tune
+} from "@mui/icons-material";
+import api from "../../services/api";
+import CarCardSearch from "../../components/CarCardSearch";
+import { CircularProgress } from "@mui/material";
 
 interface VehiclePartSearchState {
   brandLoading: boolean;
@@ -40,6 +46,8 @@ const years = Array.from({ length: 50 }, (_, i) => ({
 
 const VehiclePartSearch = () => {
   const [state, setState] = useState(defaultState);
+  const [alreadySearch, setAlreadySearch] = useState(false);
+  const [toggleFilter, setToggleFilter] = useState(false);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -47,7 +55,7 @@ const VehiclePartSearch = () => {
       handleFetchBrands();
       handleSearchParts();
       isFirstRender.current = false;
-    } 
+    }
   }, []);
 
   const handleFetchBrands = async () => {
@@ -56,11 +64,14 @@ const VehiclePartSearch = () => {
       const data = await api.get(`/brand`).then((response) => response.data);
       setState((prevState) => ({
         ...prevState,
-        brandOptions: data.map((brand: any) => ({ value: brand.id, label: brand.enumerator })),
+        brandOptions: data.map((brand: any) => ({
+          value: brand.id,
+          label: brand.enumerator,
+        })),
         brandLoading: false,
       }));
     } catch (error) {
-      console.error('Error fetching brands: ', error);
+      console.error("Error fetching brands: ", error);
       setState((prevState) => ({ ...prevState, brandLoading: false }));
     }
   };
@@ -68,21 +79,29 @@ const VehiclePartSearch = () => {
   const onSelectedBrand = async (brand: { value: string; label: string }) => {
     setState((prevState) => ({ ...prevState, modelLoading: true }));
     try {
-      const data = await api.get(`/brand/${brand.value}/model`).then((response) => response.data);
+      const data = await api
+        .get(`/brand/${brand.value}/model`)
+        .then((response) => response.data);
       setState((prevState) => ({
         ...prevState,
         carBrand: brand,
-        modelOptions: data.map((model: any) => ({ value: model.id, label: model.enumerator })),
+        modelOptions: data.map((model: any) => ({
+          value: model.id,
+          label: model.enumerator,
+        })),
         carModel: null,
         modelLoading: false,
       }));
     } catch (error) {
-      console.error('Error fetching models: ', error);
+      console.error("Error fetching models: ", error);
       setState((prevState) => ({ ...prevState, modelLoading: false }));
     }
   };
 
   const handleSearchParts = async () => {
+    if (!alreadySearch) {
+      return;
+    }
     setState((prevState) => ({ ...prevState, searchLoading: true }));
     const params = {
       ...(state.carBrand?.value && { brand_id: state.carBrand.value }),
@@ -91,17 +110,25 @@ const VehiclePartSearch = () => {
       ...(state.yearTo?.value && { year_to: state.yearTo.value }),
     };
     try {
-      const data = await api.get(`/part/available`, { params }).then((response) => response.data);
-      setState((prevState) => ({ ...prevState, partsResult: data, searchLoading: false }));
+      const data = await api
+        .get(`/part/available`, { params })
+        .then((response) => response.data);
+      setState((prevState) => ({
+        ...prevState,
+        partsResult: data,
+        searchLoading: false,
+      }));
     } catch (error) {
-      console.error('Error fetching parts: ', error);
+      console.error("Error fetching parts: ", error);
       setState((prevState) => ({ ...prevState, searchLoading: false }));
     }
   };
 
   const onSearch = () => {
+    setAlreadySearch(true);
+    setToggleFilter(true);
     handleSearchParts();
-  }
+  };
 
   const onClear = () => {
     setState((prevState) => ({
@@ -116,16 +143,16 @@ const VehiclePartSearch = () => {
   const customStyles = {
     control: (provided: any) => ({
       ...provided,
-      borderRadius: '0.375rem',
-      border: '1px solid #e2e8f0',
-      boxShadow: 'none',
-      '&:hover': {
-        border: '1px solid #cbd5e0',
+      borderRadius: "0.375rem",
+      border: "1px solid #e2e8f0",
+      boxShadow: "none",
+      "&:hover": {
+        border: "1px solid #cbd5e0",
       },
     }),
     placeholder: (provided: any) => ({
       ...provided,
-      color: '#a0aec0',
+      color: "#a0aec0",
     }),
   };
 
@@ -133,92 +160,131 @@ const VehiclePartSearch = () => {
     <div className="flex flex-col items-center h-screen bg-orange-500">
       <div className="w-full max-w-md flex-grow flex flex-col items-center p-4 overflow-hidden h-full">
         <div className="mb-6 mt-4">
-          <img src="/logoprojeto.png" alt="Logo" className="rounded-full w-24 h-24" />
+          <img
+            src="/logoprojeto.png"
+            alt="Logo"
+            className="rounded-full w-24 h-24"
+          />
         </div>
-        <h2 className="text-2xl font-normal text-center text-white mb-6">Busque sua peça</h2>
+        <h2 className="text-2xl font-normal text-center text-white mb-6">
+          Busque sua peça
+        </h2>
         <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-hidden">
-          <Select
-            value={state.carBrand}
-            onChange={(value) => onSelectedBrand(value as { value: string; label: string })}
-            options={state.brandOptions}
-            placeholder="Marca veículo..."
-            styles={customStyles}
-            loadingMessage={() => 'Carregando marcas...'}
-            isLoading={state.brandLoading}
-            isDisabled={!state.brandOptions.length}
-          />
-          <Select
-            value={state.carModel}
-            onChange={(value) => setState((prevState) => ({ ...prevState, carModel: value as { value: string; label: string } }))}
-            options={state.modelOptions}
-            placeholder="Modelo veículo..."
-            styles={customStyles}
-            loadingMessage={() => 'Carregando modelos...'}
-            isLoading={state.modelLoading}
-            isDisabled={!state.carBrand?.value || !state.modelOptions.length}
-            className="mt-4"
-          />
-          <div className="flex space-x-2 mt-4">
-            <Select
-              value={state.yearFrom}
-              onChange={(value) => setState((prevState) => ({ ...prevState, yearFrom: value as { value: string; label: string } }))}
-              options={years}
-              placeholder="De:"
-              styles={customStyles}
-              className="w-1/2"
-              isDisabled={!state.carModel?.value}
-            />
-            <Select
-              value={state.yearTo}
-              onChange={(value) => setState((prevState) => ({ ...prevState, yearTo: value as { value: string; label: string } }))}
-              options={years}
-              placeholder="Até:"
-              styles={customStyles}
-              className="w-1/2"
-              isDisabled={!state.carModel?.value}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={onSearch}
-            className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 transition mt-4"
-          >
-            Buscar
-          </button>
-          <button
-            type="button"
-            onClick={onClear}
-            className="w-full bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition mt-2"
-          >
-            Limpar
-          </button>
+          {(alreadySearch && toggleFilter) ? (
+            <div className="flex justify-end items-center">
+              <div onClick={()=>setToggleFilter(!toggleFilter)}>
+                <Tune className="text-accent cursor-pointer" style={{ fontSize: 32 }} />
+              </div>
+            </div>
+          ) : (
+            <div>
+              <Select
+                value={state.carBrand}
+                onChange={(value) =>
+                  onSelectedBrand(value as { value: string; label: string })
+                }
+                options={state.brandOptions}
+                placeholder="Marca veículo..."
+                styles={customStyles}
+                loadingMessage={() => "Carregando marcas..."}
+                isLoading={state.brandLoading}
+                isDisabled={!state.brandOptions.length}
+              />
+              <Select
+                value={state.carModel}
+                onChange={(value) =>
+                  setState((prevState) => ({
+                    ...prevState,
+                    carModel: value as { value: string; label: string },
+                  }))
+                }
+                options={state.modelOptions}
+                placeholder="Modelo veículo..."
+                styles={customStyles}
+                loadingMessage={() => "Carregando modelos..."}
+                isLoading={state.modelLoading}
+                isDisabled={
+                  !state.carBrand?.value || !state.modelOptions.length
+                }
+                className="mt-4"
+              />
+              <div className="flex space-x-2 mt-4">
+                <Select
+                  value={state.yearFrom}
+                  onChange={(value) =>
+                    setState((prevState) => ({
+                      ...prevState,
+                      yearFrom: value as { value: string; label: string },
+                    }))
+                  }
+                  options={years}
+                  placeholder="De:"
+                  styles={customStyles}
+                  className="w-1/2"
+                  isDisabled={!state.carModel?.value}
+                />
+                <Select
+                  value={state.yearTo}
+                  onChange={(value) =>
+                    setState((prevState) => ({
+                      ...prevState,
+                      yearTo: value as { value: string; label: string },
+                    }))
+                  }
+                  options={years}
+                  placeholder="Até:"
+                  styles={customStyles}
+                  className="w-1/2"
+                  isDisabled={!state.carModel?.value}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={onSearch}
+                className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 transition mt-4"
+              >
+                Buscar
+              </button>
+              <button
+                type="button"
+                onClick={onClear}
+                className="w-full bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition mt-2"
+              >
+                Limpar
+              </button>
+            </div>
+          )}
           {state.searchLoading ? (
             <div className="flex justify-center my-8 text-orange-500">
               <CircularProgress />
             </div>
           ) : (
-            <div className="w-full flex-grow overflow-y-auto no-scrollbar mt-4" style={{ maxHeight: '40vh' }}>
-            {!state.partsResult.length? (
-              <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                <HourglassEmpty style={{ fontSize: 48 }} />
-                <span>Realize uma busca para ver os resultados</span>
-              </div>
-            ) : (
-              <>
-              {state.partsResult.map((part, index) => (
-                <CarCardSearch
-                  index={index}
-                  key={index}
-                  model={part.car.model.enumerator}
-                  name={part.part_type.enumerator}
-                  onClick={() => console.log('Adicionado ao carrinho: ', part)}
-                  price={part.price}
-                  year={part.car.release_year}
-                />
-              ))}
-              </>
-            )}
-          </div>
+            <div
+              className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full"
+            >
+              {!state.partsResult.length ? (
+                <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                  <HourglassEmpty style={{ fontSize: 48 }} />
+                  <span>Realize uma busca para ver os resultados</span>
+                </div>
+              ) : (
+                <>
+                  {state.partsResult.map((part, index) => (
+                    <CarCardSearch
+                      index={index}
+                      key={index}
+                      model={part.car.model.enumerator}
+                      name={part.part_type.enumerator}
+                      onClick={() =>
+                        console.log("Adicionado ao carrinho: ", part)
+                      }
+                      price={part.price}
+                      year={part.car.release_year}
+                    />
+                  ))}
+                </>
+              )}
+            </div>
           )}
         </div>
       </div>
