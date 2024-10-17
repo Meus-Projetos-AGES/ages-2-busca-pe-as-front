@@ -39,7 +39,7 @@ const defaultState: VehiclePartSearchState = {
 };
 
 const currentYear = new Date().getFullYear();
-const years = Array.from({ length: 50 }, (_, i) => ({
+const years = Array.from({ length: 70 }, (_, i) => ({
   value: (currentYear - i).toString(),
   label: (currentYear - i).toString(),
 }));
