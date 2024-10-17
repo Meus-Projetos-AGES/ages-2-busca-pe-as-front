@@ -33,8 +33,7 @@ const Login = () => {
     if(token) {
       localStorage.removeItem("token");
     }
-  }
-  , []);
+  }, []);
   
   const navigate = useNavigate();
   

@@ -10,6 +10,7 @@ import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepres
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
+import VehiclePartSearch from "../pages/VehiclePartSearch";
 
 const AppRoutes = () => {
   return (
@@ -20,6 +21,14 @@ const AppRoutes = () => {
         <Route path="/" element={<Login />} />
 
         {/* <Route path="/cad" element={<CadastroCarro />} /> */}
+
+        <Route
+          path="/mecanico-search"
+          element={
+            <VehiclePartSearch />
+          }
+        />
+
 
         <Route
           path="/home"
