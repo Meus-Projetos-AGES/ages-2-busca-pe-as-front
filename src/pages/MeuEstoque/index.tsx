@@ -6,10 +6,20 @@ import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 
+interface Car {
+  id: string;
+  carName: string;
+  costs: number;
+  purchaseDate: string;
+  registeredParts: number;
+  soldParts: number;
+  expectedReturn: number;
+  currentReturn: number;
+}
+
 function MeuEstoque() {
-  
-  const [stock, setStock] = useState([]);
-  
+  const [stock, setStock] = useState<Car[]>([]);
+
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -20,23 +30,29 @@ function MeuEstoque() {
     const decoded = jwtDecode<DecodedToken>(token);
 
     const getStock = async () => {
-      const response = await api
-        .get(`/seller/${decoded.id}/cars`, {
+      try {
+        const response = await api.get(`/seller/${decoded.id}/cars`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
-        })
-        .then((response) => {          
-          // precisa fazer um adapter aqui para ajustar como é esperado pelo componente
-          console.log('response: ', response.data)
-          setStock(response.data);
-          return response.data;
-        })
-        .catch((error) => {
-          console.error("Error submitting data:", error);
         });
-        
+
+        const adjustedData = response.data.map((car: any) => ({
+          id: car.id,
+          carName: `${car.model.brand.enumerator} ${car.model.enumerator}`,
+          costs: car.cost,
+          currentReturn: car.currentReturn,
+          purchaseDate: new Date(car.purchase_date).toLocaleDateString("pt-BR"),
+          registeredParts: car.parts.length,
+          expectedReturn: car.expectedReturn,
+          soldParts: car.soldParts,
+        }));
+
+        setStock(adjustedData);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
     };
 
     getStock();
@@ -52,62 +68,19 @@ function MeuEstoque() {
         customClass="bg-orange-100"
       />
       <ContainerEstoque>
-        {
-          stock.map((car) => {
-            return (
-              <CarCard
-                idCar={car.id}
-                carName={car.name}
-                costs={car.costs}
-                currentReturn={car.currentReturn}
-                purchaseDate={car.purchaseDate}
-                registeredParts={car.registeredParts}
-                expectedReturn={car.expectedReturn}
-                soldParts={car.soldParts}
-              />
-            );
-          })
-        }
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
+        {stock.map((car) => (
+          <CarCard
+            key={car.id}
+            idCar={car.id}
+            carName={car.carName}
+            costs={car.costs}
+            currentReturn={car.currentReturn}
+            purchaseDate={car.purchaseDate}
+            registeredParts={car.registeredParts}
+            expectedReturn={car.expectedReturn}
+            soldParts={car.soldParts || 0}
+          />
+        ))}
       </ContainerEstoque>
     </div>
   );
