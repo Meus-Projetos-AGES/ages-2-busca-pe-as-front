@@ -1,22 +1,38 @@
 import { Routes, Route } from "react-router-dom";
 import HomeFerroVelho from "../pages/HomeFerroVelho";
 import Login from "../pages/Login";
+import LoginMecanico from "../pages/LoginMecanico";
 import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
 import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
+import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
+import VehiclePartSearch from "../pages/VehiclePartSearch";
+import LayoutMecanico from "../layouts/LayoutMecanico";
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
         {/* Exemplo de rota pública */}
+        <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
         
-        {/* <Route path="/cad" element={<CadastroCarro />} /> */}
+        
+      <Route element={<LayoutMecanico />}>
+        <Route
+          path="/mecanico/busca"
+          element={
+            <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+              <VehiclePartSearch />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+
 
         <Route
           path="/home"
@@ -35,7 +51,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/meu-estoque"
           element={
@@ -44,6 +60,16 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/parcial-admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <HomeParcialAdmin />
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/cadastro-ferrovelho"
           element={

@@ -33,8 +33,7 @@ const Login = () => {
     if(token) {
       localStorage.removeItem("token");
     }
-  }
-  , []);
+  }, []);
   
   const navigate = useNavigate();
   
@@ -44,7 +43,6 @@ const Login = () => {
   const loginUser = async (data: CreateUserFormData) => {
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      // const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/sign_in`, data);
       const response = await axios.post(`/api/auth/sign_in`, data);
 
       localStorage.setItem("token", response.data.accessToken);
@@ -52,7 +50,7 @@ const Login = () => {
       
   
       if(decoded?.role === "admin") {
-        navigate("/cadastro-ferrovelho");
+        navigate("/parcial-admin");
       } else {
         navigate("/home");
       }
