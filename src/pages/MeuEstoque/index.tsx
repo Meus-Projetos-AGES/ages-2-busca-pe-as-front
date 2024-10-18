@@ -78,6 +78,13 @@ function MeuEstoque() {
         customClass="bg-orange-100"
       />
       <ContainerEstoque>
+        {
+          stock.length === 0 && (
+            <h1 className="text-2xl text-center mt-10">
+              Você ainda não possui carros cadastrados
+            </h1>
+          )
+        }
         {stock.map((car) => (
           <CarCard
             key={car.id}
