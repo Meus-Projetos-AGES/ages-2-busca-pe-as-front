@@ -1,16 +1,18 @@
-import { Routes, Route } from 'react-router-dom';
-import HomeFerroVelho from '../pages/HomeFerroVelho';
-import Login from '../pages/Login';
-import LoginMecanico from '../pages/LoginMecanico';
-import ProtectedRoute from './ProtectedRoute';
-import NotFound from '../pages/NotFound';
-import Layout from '../layouts/Layout';
-import CadastroFerrosVelhos from '../pages/cadastroFerroVelho/cadastroFerroVelhos';
-import CadastroRepresentante from '../pages/cadastroRepresentante/cadastroRepresentante';
+import { Routes, Route } from "react-router-dom";
+import HomeFerroVelho from "../pages/HomeFerroVelho";
+import Login from "../pages/Login";
+import LoginMecanico from "../pages/LoginMecanico";
+import ProtectedRoute from "./ProtectedRoute";
+import NotFound from "../pages/NotFound";
+import Layout from "../layouts/Layout";
+import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
+import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import TabelaCarro from '../pages/TabelaCarro';
+import VehiclePartSearch from "../pages/VehiclePartSearch";
+import LayoutMecanico from "../layouts/LayoutMecanico";
 
 const AppRoutes = () => {
   return (
@@ -19,7 +21,16 @@ const AppRoutes = () => {
         {/* Exemplo de rota pública */}
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-
+      <Route element={<LayoutMecanico />}>
+        <Route
+          path="/mecanico/busca"
+          element={
+            <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+              <VehiclePartSearch />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
         <Route
           path="/home"
           element={
@@ -42,7 +53,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/meu-estoque"
           element={
@@ -78,7 +89,6 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
-
 
         {/* Exemplo de rota catch all e não autorizada */}
         <Route path="*" element={<NotFound />} />

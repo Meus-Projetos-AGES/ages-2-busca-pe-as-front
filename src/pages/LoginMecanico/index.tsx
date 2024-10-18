@@ -6,6 +6,8 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { DecodedToken } from "../../dtos/decodedToken";
+import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
 
 const createUserFormSchema = z.object({
   email: z
@@ -19,6 +21,8 @@ const createUserFormSchema = z.object({
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
 
 const Login = () => {
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -30,24 +34,25 @@ const Login = () => {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
+      console.log("Token encontrado:", token);
       localStorage.removeItem("token");
     }
-  }
-    , []);
+  }, []);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const loginUser = async (data: CreateUserFormData) => {
     try {
-      setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
+      setIsLoading(true);
+      const response = await api.post(`/auth/sign_in`, data);
       console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
       const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
-
-      window.location.href = "/mecanico-search";
+      if(decoded?.role !== "buyer") {
+        throw new Error("Usuário não é um mecânico");
+      }
+      navigate("/mecanico/busca");
       
 
     } catch (error) {
@@ -57,17 +62,13 @@ const Login = () => {
         setErrorMessage("Falha no login");
       }
     } finally {
-      setIsLoading(false); // Finaliza o estado de carregamento
+      setIsLoading(false);
     }
   };
 
   const onSubmit = (data: CreateUserFormData) => {
     setErrorMessage(null);
     loginUser(data);
-  };
-
-  const togglePasswordVisibility = () => {
-    setShowPassword((prevState) => !prevState); // Alterna entre mostrar e esconder senha
   };
 
   return (
@@ -82,7 +83,7 @@ const Login = () => {
           <h1 className="text-xs font-boldtext-neutral-500">Não tem uma conta? </h1>
           <a href="" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md flex flex-col space-y-4">
           <div>
             {/* Campo Email */}
             <Input
@@ -100,7 +101,7 @@ const Login = () => {
           </div>
           <div>
             <Input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               label="Senha"
               register={register("password")}
@@ -116,7 +117,7 @@ const Login = () => {
 
           <button
             type="submit"
-            className="w-full bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition mt-60 mb-2"
+            className="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition mt-60 mb-2"
             disabled={isLoading}
           >
             {isLoading ? "Carregando..." : "Log in"}

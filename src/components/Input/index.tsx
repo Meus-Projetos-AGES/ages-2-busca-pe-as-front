@@ -49,7 +49,7 @@ const Input = ({
           placeholder={placeholder}
           autoComplete={autoComplete}
           {...register}
-          className={`w-full px-4 py-2 text-sm bg-gray-100 text-gray-900 border ${
+          className={`w-full px-4 py-2 text-sm bg-white text-gray-900 border ${
             error ? 'border-red-500' : 'border-gray-300'
           } ${borderRadius} focus:outline-none`}
           {...rest}

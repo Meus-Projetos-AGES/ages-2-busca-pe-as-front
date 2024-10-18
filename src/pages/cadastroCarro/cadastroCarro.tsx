@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Input from "../../components/Input";
 import BackButton from "../../components/BackButton";
 import Dropdown from "../../components/Dropdown";
@@ -42,12 +42,88 @@ interface optionDto {
 
 const CadastroCarro = () => {
   const [carData, setCarData] = useState({
-    marca: "",
     ano: "",
     valor: "",
     modelo: "",
     data_de_compra: "",
   });
+  const [carBrandSelected, setCarBrandSelected] = useState("");
+  const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
+  const [carPart, setCarPart] = useState<optionDto[] | []>([]);
+  const [carModel, setCarModel] = useState<optionDto[] | []>([]);
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 70 }, (_, i) => ({
+    value: (currentYear - i).toString(),
+    label: (currentYear - i).toString(),
+  }));
+  
+  
+  useEffect(() => {
+    const fetchBrands = async () => {
+      const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
+      
+      if (!data) {
+        return
+      }
+      
+      const brandAdated = data.map((item: { enumerator: string; id: string; }) => {
+        return (
+          {
+            label: item.enumerator,
+            value: item.id
+          }
+        )
+      })
+      
+      setCarBrand(brandAdated);
+    };
+    
+    const fetchParts = async () => {
+      const data = await api.get(`/part`).then((response) => response.data).catch((error) => console.error('Error fetching parts: ', error))
+      
+      if (!data) {
+        return
+      }
+      
+      const partAdated = data.map((item: { enumerator: string; id: string; }) => {
+        return (
+          {
+            label: item.enumerator,
+            value: item.id
+          }
+        )
+      })
+      
+      setCarPart(partAdated);
+    };
+    
+    fetchBrands();
+    fetchParts()
+  }, []);
+  
+  useEffect(() => {
+    const fetchModel = async () => {
+      const data = await api.get(`/brand/${carBrandSelected}/model`).then((response) => response.data).catch((error) => console.error('Error fetching models: ', error))
+      
+      if (!data) {
+        return
+      }
+      
+      const modelAdated = data.map((item: { enumerator: string; id: string; }) => {
+        return (
+          {
+            label: item.enumerator,
+            value: item.id
+          }
+        )
+      })
+      
+      setCarModel(modelAdated);
+    };
+    if (carBrandSelected) {
+      fetchModel();
+    }
+  }, [carBrandSelected]);
 
   const [pieceForms, setPieceForms] = useState<partDto[]>([
     { nome: "", preco: "", observacao: "", id: "" },
@@ -186,14 +262,10 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Marca"}
-                      options={[{ label: "Honda", value: "Honda" }, { label: "Fiat", value: "Fiat" }, { label: "Renaut", value: "Renaut" }]}
+                      options={carBrand}
                       name="marca"
-                      value={carData.marca}
-                      onOptionSelect={(option: optionDto) =>
-                        handleCarInputChange({
-                          target: { name: "marca", value: option.value },
-                        } as unknown as React.ChangeEvent<HTMLInputElement>)
-                      }
+                      value={carBrandSelected}
+                      onOptionSelect={(option: optionDto) => setCarBrandSelected(option.value)}
                     />
                     {carErrors.marca && (
                       <p className="text-red-500 mt-1">{carErrors.marca}</p>
@@ -202,7 +274,7 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Ano"}
-                      options={[{ label: "2020", value: "2020" }, { label: "2021", value: "2021" }, { label: "2022", value: "2022" }]}
+                      options={years}
                       name="ano"
                       value={carData.ano}
                       onOptionSelect={(option: optionDto) =>
@@ -232,7 +304,7 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Modelo"}
-                      options={[{ label: "Civic", value: "1" }, { label: "Uno", value: "2" }, { label: "Kwid", value: "3" }]}
+                      options={carModel}
                       name="modelo"
                       value={carData.modelo}
                       onOptionSelect={(option: optionDto) =>
@@ -285,7 +357,7 @@ const CadastroCarro = () => {
                     <div>
                       <Dropdown
                         placeholder={"Nome da peça"}
-                        options={[{ label: "Motor", value: "1" }, { label: "Pneu", value: "2" }, { label: "Bateria", value: "3" }]}
+                        options={carPart}
                         name="nome"
                         value={form.nome}
                         onOptionSelect={(option: optionDto) =>
