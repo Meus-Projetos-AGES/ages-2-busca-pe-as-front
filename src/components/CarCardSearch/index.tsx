@@ -1,14 +1,17 @@
 import React from "react";
+import { formatStringIsoDateYYYY } from "../../utils/handlers/date";
 
 interface ProductCardProps {
+  index: number;
   name: string;
-  price: string;
+  price: number;
   model: string;
-  year: number;
+  year: string;
   onClick: () => void;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({
+const CarCardSearch: React.FC<ProductCardProps> = ({
+  index,
   name,
   price,
   model,
@@ -16,10 +19,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onClick,
 }) => {
   return (
-    <div className="border rounded-lg p-4 shadow-sm max-w-xs">
+    <div className={`w-full border rounded-lg p-4 shadow-sm w-full ${index !== 0 ? 'mt-4' : ''}`}>
       <div className="flex justify-between mb-2">
         <h3 className="font-semibold">{name}</h3>
-        <span className="font-semibold text-gray-600">{price}</span>
+        <span className="font-semibold text-gray-600">R$ {price}</span>
       </div>
       <div className="flex justify-between text-sm text-gray-500">
         <span>Modelo veículo</span>
@@ -27,7 +30,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </div>
       <div className="flex justify-between font-semibold mt-1">
         <span>{model}</span>
-        <span>{year}</span>
+        <span>{formatStringIsoDateYYYY(year)}</span>
       </div>
       <button
         className="mt-4 bg-[#FF8E29] text-white w-full py-2 rounded-lg flex justify-center items-center hover:bg-[#c0610e] transition"
@@ -40,4 +43,4 @@ const ProductCard: React.FC<ProductCardProps> = ({
   );
 };
 
-export default ProductCard;
+export default CarCardSearch;

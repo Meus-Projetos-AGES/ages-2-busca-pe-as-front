@@ -52,14 +52,17 @@ const CadastroCarro = () => {
   const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
   const [carPart, setCarPart] = useState<optionDto[] | []>([]);
   const [carModel, setCarModel] = useState<optionDto[] | []>([]);
-
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 70 }, (_, i) => ({
+    value: (currentYear - i).toString(),
+    label: (currentYear - i).toString(),
+  }));
+  
+  
   useEffect(() => {
     const fetchBrands = async () => {
-      const data = await api
-        .get(`/brand`)
-        .then((response) => response.data)
-        .catch((error) => console.error("Error fetching brands: ", error));
-
+      const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
+      
       if (!data) {
         return;
       }
@@ -287,11 +290,7 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Ano"}
-                      options={[
-                        { label: "2020", value: "2020" },
-                        { label: "2021", value: "2021" },
-                        { label: "2022", value: "2022" },
-                      ]}
+                      options={years}
                       name="ano"
                       value={carData.ano}
                       onOptionSelect={(option: optionDto) =>
