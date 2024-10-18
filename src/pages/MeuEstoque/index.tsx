@@ -5,7 +5,7 @@ import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 interface Car {
   id: string;
   carName: string;
@@ -19,6 +19,8 @@ interface Car {
 
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -61,7 +63,15 @@ function MeuEstoque() {
   return (
     <div className="bg-orange-100 min-h-screen">
       <Header
-        leftComponent={<img src="logo.svg" alt="Logo" className="w-24 h-24" />}
+        leftComponent={
+          <img
+            src="logo.svg"
+            alt="Logo"
+            className="w-24 h-24"
+            onClick={() => navigate("/home")}
+            style={{ cursor: "pointer" }}
+          />
+        }
         rightComponent={
           <h1 className="text-black items-center">Bom pra carro</h1>
         }
