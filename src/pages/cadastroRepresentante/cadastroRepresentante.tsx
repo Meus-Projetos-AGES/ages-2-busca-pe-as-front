@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FormDataContext } from '../../contexts/FormDataContext';
-import axios from 'axios';
+import api from '../../services/api';
 
 interface FormData {
   nomeRepresentante: string;
@@ -36,7 +36,7 @@ const representanteSchema = z
 
 const CadastroRepresentante: React.FC = () => {
   const navigate = useNavigate();
-  const { cadastroRepresentante, cadastroFerroVelho, setCadastroRepresentante } = useContext(FormDataContext);
+  const { cadastroRepresentante, cadastroFerroVelho, setCadastroRepresentante, clearData } = useContext(FormDataContext);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const {
@@ -76,9 +76,11 @@ const CadastroRepresentante: React.FC = () => {
   
     try {
       setIsLoading(true);
-      const response = await axios.post(`http://localhost:3000/seller`, formattedData);
-      console.log('response: ', response)
-      alert('Usuário cadastrado com sucesso!');
+      await api.post(`/seller`, formattedData);
+      clearData()
+      navigate('/admin', {
+        state: { createdSeller: true }
+      });
     } catch (error) {
       console.log('error: ', error)
     } finally {
@@ -90,7 +92,7 @@ const CadastroRepresentante: React.FC = () => {
 
   const handleConfirmBack = () => {
     setCadastroRepresentante({});
-    navigate('/cadastro-ferrovelho'); 
+    navigate(-1); 
   };
 
   return (

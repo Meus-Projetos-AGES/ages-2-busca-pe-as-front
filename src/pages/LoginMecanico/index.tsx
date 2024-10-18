@@ -34,7 +34,6 @@ const Login = () => {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      console.log("Token encontrado:", token);
       localStorage.removeItem("token");
     }
   }, []);
@@ -46,7 +45,6 @@ const Login = () => {
     try {
       setIsLoading(true);
       const response = await api.post(`/auth/sign_in`, data);
-      console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
       const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
       if(decoded?.role !== "buyer") {

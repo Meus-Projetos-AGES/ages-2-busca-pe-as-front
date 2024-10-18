@@ -19,7 +19,6 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   const userRole = decoded.role;
   
   if (!allowedRoles.includes(userRole)) {
-    console.log('Usuário não autorizado');
     return <Navigate to="/404" />;
   }
 

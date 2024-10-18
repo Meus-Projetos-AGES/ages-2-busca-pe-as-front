@@ -53,7 +53,7 @@ const AppRoutes = () => {
         />
 
         <Route
-          path="/meu-estoque"
+          path="/estoque"
           element={
             <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <MeuEstoque />
@@ -62,7 +62,7 @@ const AppRoutes = () => {
         />
 
         <Route
-          path="/parcial-admin"
+          path="/admin"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <HomeParcialAdmin />
