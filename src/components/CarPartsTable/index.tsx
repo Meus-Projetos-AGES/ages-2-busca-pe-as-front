@@ -147,7 +147,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
       <div className="mt-12 flex items-start justify-between w-full">
         <Button
-          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[10rem] h-[2.7rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
+          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[11rem] h-[2.5rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
         >
           Editar
         </Button>
