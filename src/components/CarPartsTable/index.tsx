@@ -1,5 +1,5 @@
 import React from 'react';
-import Button from '../../components/Button'; // Ajuste o caminho conforme necessário
+import Button from '../../components/Button'; 
 
 interface CarPart {
   id: string;
@@ -15,8 +15,6 @@ interface CarPartsTableProps {
   carYear: string;
   purchaseDate: string;
   cost: string;
-  expectedReturn: string;
-  currentReturn: string;
 }
 
 const CarPartsTable: React.FC<CarPartsTableProps> = ({
@@ -25,15 +23,45 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   carYear,
   purchaseDate,
   cost,
-  expectedReturn,
-  currentReturn,
 }) => {
   const totalRegisteredParts = parts.length;
-  const totalSoldParts = parts.filter(part => part.status === 'Vendido').length;
+  const totalSoldParts = parts.filter((part) => part.status === 'Vendido').length;
+
+
+  const parseCurrency = (value: string): number => {
+    const cleanedValue = value.replace(/\./g, '').replace(',', '.');
+    return parseFloat(cleanedValue);
+  };
+
+  const expectedReturnNumber = parts.reduce((total, part) => {
+    const priceNumber = parseFloat(part.price);
+    return total + priceNumber;
+  }, 0);
+
+  const soldPartsTotal = parts.reduce((total, part) => {
+    if (part.status === 'Vendido') {
+      const priceNumber = parseFloat(part.price);
+      return total + priceNumber;
+    }
+    return total;
+  }, 0);
+
+  const costNumber = parseCurrency(cost);
+
+  const currentReturnNumber = soldPartsTotal - costNumber;
+
+  const formatCurrency = (value: number): string => {
+    return value.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+  };
+
+  const expectedReturnFormatted = formatCurrency(expectedReturnNumber);
+  const currentReturnFormatted = formatCurrency(currentReturnNumber);
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md mx-auto w-[72.625rem] h-[44.125rem]">
-      {/* Seção do Cabeçalho */}
+    <div className="bg-white p-4 rounded-lg shadow-md mx-auto w-[75rem] h-[40rem]">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-gray-800">Carro</h2>
         <h3 className="text-3xl font-bold text-gray-900">
@@ -41,7 +69,6 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </h3>
       </div>
 
-      {/* Seção Resumo */}
       <div className="flex flex-wrap justify-between bg-gray-50 p-4 rounded-lg mb-6">
         <div className="flex flex-col items-center mb-4 md:mb-0">
           <span className="text-sm text-gray-600">Peças cadastradas</span>
@@ -63,30 +90,29 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </div>
       </div>
 
-      {/* Seção da Tabela com Cabeçalho Fixo */}
       <div className="overflow-x-auto">
-        <div className="relative max-h-64 overflow-y-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100 sticky top-0 z-10">
+        <div className="max-h-64 overflow-y-auto">
+          <table className="min-w-full bg-white">
+            <thead>
               <tr>
-                <th scope="col" className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                   Id da peça
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                   Nome da peça
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                   Status
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                   Preço
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
                   Data
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200">
               {parts.map((part) => (
                 <tr key={part.id} className="hover:bg-gray-100">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
@@ -107,7 +133,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                    R$ {part.price}
+                    R$ {parseFloat(part.price).toFixed(2)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
                     {part.date}
@@ -119,10 +145,9 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         </div>
       </div>
 
-      {/* Seção do Rodapé */}
       <div className="mt-12 flex items-start justify-between w-full">
         <Button
-          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[14rem] h-[2.5rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
+          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[10rem] h-[2.7rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
         >
           Editar
         </Button>
@@ -130,26 +155,22 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         <div className="flex items-start">
           <div className="flex items-center">
             <p className="text-lg text-gray-800">
-              Custo: <strong>R$ {cost}</strong>
+              Custo: <strong>{formatCurrency(costNumber)}</strong>
             </p>
           </div>
           <div className="border-l border-gray-300 mx-6 self-stretch"></div>
           <div className="flex flex-col">
             <p className="text-lg text-gray-800">
-              Retorno total esperado: <strong>R$ {expectedReturn}</strong>
+              Lucro esperado: <strong>{expectedReturnFormatted}</strong>
             </p>
             <p className="text-lg text-gray-800">
-              Retorno total atual:{' '}
+              Balanço atual:{' '}
               <strong
                 className={`${
-                  parseFloat(
-                    currentReturn.replace('.', '').replace(',', '.')
-                  ) >= 0
-                    ? 'text-green-500'
-                    : 'text-red-500'
+                  currentReturnNumber >= 0 ? 'text-green-500' : 'text-red-500'
                 }`}
               >
-                R$ {currentReturn}
+                {currentReturnFormatted}
               </strong>
             </p>
           </div>

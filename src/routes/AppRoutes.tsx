@@ -19,8 +19,6 @@ const AppRoutes = () => {
         {/* Exemplo de rota pública */}
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-        
-        {/* <Route path="/cad" element={<CadastroCarro />} /> */}
 
         <Route
           path="/home"
