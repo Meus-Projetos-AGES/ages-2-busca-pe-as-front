@@ -1,5 +1,5 @@
 import React from 'react';
-import Button from '../../components/Button'; 
+import Button from '../../components/Button';
 
 interface CarPart {
   id: string;
@@ -123,11 +123,10 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <span
-                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        part.status === 'Vendido'
+                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${part.status === 'Vendido'
                           ? 'bg-green-100 text-green-800'
                           : 'bg-yellow-100 text-yellow-800'
-                      }`}
+                        }`}
                     >
                       {part.status}
                     </span>
@@ -147,7 +146,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
       <div className="mt-12 flex items-start justify-between w-full">
         <Button
-          customClass="bg-orange-500 text-white hover:bg-orange-600 w-[11rem] h-[2.5rem] text-base font-bold flex items-center justify-center rounded-[1.875rem]"
+          className="bg-orange-500 text-white hover:bg-orange-600 w-11rem h-2.5rem text-base font-bold flex items-center justify-center rounded-1.875rem"
         >
           Editar
         </Button>
@@ -166,9 +165,8 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
             <p className="text-lg text-gray-800">
               Balanço atual:{' '}
               <strong
-                className={`${
-                  currentReturnNumber >= 0 ? 'text-green-500' : 'text-red-500'
-                }`}
+                className={`${currentReturnNumber >= 0 ? 'text-green-500' : 'text-red-500'
+                  }`}
               >
                 {currentReturnFormatted}
               </strong>
