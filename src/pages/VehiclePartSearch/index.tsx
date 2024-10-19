@@ -2,9 +2,6 @@
 import { useState, useEffect, useRef } from "react";
 import Select from "react-select";
 import {
-  Search,
-  ShoppingCart,
-  History,
   HourglassEmpty,
   Tune
 } from "@mui/icons-material";
