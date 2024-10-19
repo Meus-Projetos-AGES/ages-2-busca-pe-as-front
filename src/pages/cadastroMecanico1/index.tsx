@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { DecodedToken } from "../../dtos/decodedToken";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useNavigate } from "react-router-dom";
 
 const cnpjRegex = /^\d{14}$/;
 const telefoneRegex = /^\d{10,11}$/;
@@ -23,7 +24,7 @@ const createUserFormSchema = z.object({
 
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
 
-const Login = () => {
+const MecanicoCadastro = () => {
   const {
     register,
     handleSubmit,
@@ -31,6 +32,8 @@ const Login = () => {
   } = useForm<CreateUserFormData>({
     resolver: zodResolver(createUserFormSchema),
   });
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -44,22 +47,16 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   
 
-  const loginUser = async (data: CreateUserFormData) => {
+  const registerUser = async (data: CreateUserFormData) => {
     try {
-      setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
-      console.log("Login bem-sucedido:", response.data);
-      localStorage.setItem("token", response.data.accessToken);
-      const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
-
-      window.location.href = "/mecanico-search";
       
+      navigate("/mecanico-cadastro2", { state: { formData: data } });  // <-- Redireciona com dados
 
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        setErrorMessage(error.response?.data?.message || "Falha no login");
+        setErrorMessage(error.response?.data?.message || "Falha no cadastro");
       } else {
-        setErrorMessage("Falha no login");
+        setErrorMessage("Falha no cadastro");
       }
     } finally {
       setIsLoading(false); // Finaliza o estado de carregamento
@@ -68,7 +65,7 @@ const Login = () => {
 
   const onSubmit = (data: CreateUserFormData) => {
     setErrorMessage(null);
-    loginUser(data);
+    registerUser(data);
   };
 
   
@@ -138,4 +135,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default MecanicoCadastro;
