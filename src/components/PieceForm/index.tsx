@@ -2,7 +2,7 @@ import Input from "../../components/Input";
 import Dropdown from "../../components/Dropdown";
 import CloseIcon from "@mui/icons-material/Close";
 
-interface DropdownOption {
+interface optionDto {
   value: string;
   label: string;
 }
@@ -17,7 +17,7 @@ interface PieceFormProps {
   index: number;
   form: PieceData;
   errors: Partial<PieceData>;
-  carPart: DropdownOption[];
+  carPart: optionDto[];
   handleInputChange: (index: number, e: React.ChangeEvent<HTMLInputElement>) => void;
   handleDelete: (index: number) => void;
 }

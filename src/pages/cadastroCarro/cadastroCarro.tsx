@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CarForm from "../../components/CarForm";
 import PieceForm from "../../components/PieceForm";
 import AddPieceButton from "../../components/AddPieceButton";
@@ -6,8 +6,9 @@ import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import BackButton from "../../components/BackButton";
+import api from "../../services/api";
 
-interface DropdownOption {
+interface optionDto {
   value: string;
   label: string;
 }
@@ -31,17 +32,15 @@ type CarData = z.infer<typeof carSchema>;
 interface PieceData {
   nome: string;
   preco: string;
+  id: string;
   observacao?: string;
 }
 
-const CadastroCarro = () => {
-  const mockBrands: DropdownOption[] = [{ value: "1", label: "Brand 1" }, { value: "2", label: "Brand 2" }];
-  const mockParts: DropdownOption[] = [{ value: "1", label: "Part 1" }, { value: "2", label: "Part 2" }];
-  const mockModels: DropdownOption[] = [{ value: "1", label: "Model 1" }, { value: "2", label: "Model 2" }];
 
-const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
-  const [carBrandSelected, setCarBrandSelected] = useState<string>("");
-  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", observacao: "" }]);
+const CadastroCarro = () => {
+
+  const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
+  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "" }]);
   const [carErrors, setCarErrors] = useState<Partial<CarData>>({});
   const [pieceErrors, setPieceErrors] = useState<Partial<PieceData>[]>([]);
 
@@ -55,8 +54,86 @@ const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "",
     });
   };
 
+  const [carBrandSelected, setCarBrandSelected] = useState("");
+  const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
+  const [carPart, setCarPart] = useState<optionDto[] | []>([]);
+  const [carModel, setCarModel] = useState<optionDto[] | []>([]);
+
+  useEffect(() => {
+    const fetchBrands = async () => {
+      const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
+      
+      if (!data) {
+        return;
+      }
+
+      const brandAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarBrand(brandAdated);
+    };
+
+    const fetchParts = async () => {
+      const data = await api
+        .get(`/part`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching parts: ", error));
+
+      if (!data) {
+        return;
+      }
+
+      const partAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarPart(partAdated);
+    };
+
+    fetchBrands();
+    fetchParts();
+  }, []);
+
+  useEffect(() => {
+    const fetchModel = async () => {
+      const data = await api
+        .get(`/brand/${carBrandSelected}/model`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching models: ", error));
+
+      if (!data) {
+        return;
+      }
+
+      const modelAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarModel(modelAdated);
+    };
+    if (carBrandSelected) {
+      fetchModel();
+    }
+  }, [carBrandSelected]);
+
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -128,10 +205,10 @@ const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "",
               <CarForm
                 carData={carData}
                 carErrors={carErrors}
-                carBrand={mockBrands}
-                carModel={mockModels}
+                carBrand={carBrand}
+                carModel={carModel}
                 onCarInputChange={handleCarInputChange}
-                onBrandSelect={(option) => setCarBrandSelected(option.value)}
+                onBrandSelect={(option: optionDto) => setCarBrandSelected(option.value)}
               />
               <h2 className="text-2xl font-bold text-black mb-4 mt-6">
               Adicionar Peças
@@ -142,7 +219,7 @@ const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "",
                   index={index}
                   form={pieceForm}
                   errors={pieceErrors[index]}
-                  carPart={mockParts}
+                  carPart={carPart}
                   handleInputChange={handlePieceInputChange}
                   handleDelete={handleDeletePiece}
                 />
