@@ -239,7 +239,9 @@ const CadastroCarro = () => {
         throw new Error("Failed to submit data");
       }
 
-      navigate("/home");
+      navigate("/home", {
+        state: { createdCar: true }
+      });
 
       // Handle successful submission
     } catch (error) {

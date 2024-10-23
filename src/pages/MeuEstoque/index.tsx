@@ -5,7 +5,7 @@ import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 interface Car {
   id: string;
   carName: string;
@@ -17,23 +17,36 @@ interface Car {
   currentReturn: number;
 }
 
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
+  const query = useQuery();
 
   const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-
     if (!token) {
       throw new Error("No token found");
     }
-
-    const decoded = jwtDecode<DecodedToken>(token);
+    
+    let sellerId
+    
+    const queryParam = query.get("seller")
+    
+    if (queryParam) {
+      sellerId = queryParam
+    } else {
+      const decoded = jwtDecode<DecodedToken>(token);
+      sellerId = decoded.id
+    }
 
     const getStock = async () => {
       try {
-        const response = await api.get(`/seller/${decoded.id}/cars`, {
+        const response = await api.get(`/seller/${sellerId}/cars`, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
