@@ -12,6 +12,7 @@ import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
 import LayoutMecanico from "../layouts/LayoutMecanico";
+import HistoricoPedidos from "../pages/HistoricoPedidos";
 
 const AppRoutes = () => {
   return (
@@ -20,7 +21,7 @@ const AppRoutes = () => {
         {/* Exemplo de rota pública */}
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-        
+        <Route path="/teste" element={<HistoricoPedidos />} />
         
       <Route element={<LayoutMecanico />}>
         <Route
