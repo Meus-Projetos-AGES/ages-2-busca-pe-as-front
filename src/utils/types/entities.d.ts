@@ -1,7 +1,7 @@
 type Role = {
     id: number;
     enumerator: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     users: User[];
 };
@@ -14,12 +14,11 @@ type User = {
     document_number: string;
     is_active: boolean;
     role_id: number;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     role: Role;
     Seller?: Seller;
     Buyer?: Buyer;
-    PurchaseUser: PurchaseUser[];
 };
 
 type Seller = {
@@ -39,10 +38,11 @@ type Seller = {
     state: string;
     complement: string;
     postal_code: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     user: User;
     Car: Car[];
+    purchase_part: PurchasePart[];
 };
 
 type Buyer = {
@@ -61,15 +61,16 @@ type Buyer = {
     state: string;
     complement: string;
     postal_code: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     user: User;
+    purchases: Purchase[];
 };
 
 type Brand = {
     id: number;
     enumerator: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     models: Model[];
 };
@@ -78,7 +79,7 @@ type Model = {
     id: number;
     enumerator: string;
     brand_id: number;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     brand: Brand;
     cars: Car[];
@@ -91,7 +92,7 @@ type Car = {
     release_year: string;
     cost: number;
     purchase_string: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     seller: Seller;
     model: Model;
@@ -101,7 +102,7 @@ type Car = {
 type PartStatus = {
     id: number;
     enumerator: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     parts: Part[];
 };
@@ -109,7 +110,7 @@ type PartStatus = {
 type PartType = {
     id: number;
     enumerator: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     parts: Part[];
 };
@@ -121,7 +122,7 @@ type Part = {
     part_type_id: number;
     description: string;
     price: number;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     car: Car;
     part_status: PartStatus;
@@ -133,42 +134,25 @@ type Part = {
 type PurchaseStatus = {
     id: number;
     enumerator: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
     purchases: Purchase[];
 };
 
 type Purchase = {
     id: number;
-    purchase_status_id: number;
     description: string;
-    upstringd_at: string;
+    updated_at: string;
     created_at: string;
-    purchase_status: PurchaseStatus;
-    parts: Part[];
-    PurchaseUser: PurchaseUser[];
-    PurchasePart: PurchasePart[];
-};
-
-type PurchaseRole = {
-    id: number;
-    enumerator: string;
-    upstringd_at: string;
-    created_at: string;
-};
-
-type PurchaseUser = {
-    user_id: number;
-    purchase_id: number;
-    role_id: number;
-    upstringd_at: string;
-    created_at: string;
-    user: User;
-    purchase: Purchase;
+    buyer_id: number;
+    buyer: Buyer;
+    purchase_parts: PurchasePart[];
 };
 
 type PurchasePart = {
     purchase_id: number;
+    seller_id: number;
+    seller: Seller;
     part_id: number;
     purchase: Purchase;
     part: Part;

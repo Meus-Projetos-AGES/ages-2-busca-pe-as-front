@@ -20,7 +20,7 @@ const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, route, badge
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center p-2" onClick={handleClick}>
+    <div className="relative flex flex-col items-center justify-center p-2 cursor-pointer" onClick={handleClick}>
       <Icon className="text-orange-500" style={{ fontSize: 32 }} />
       {badgeCount !== undefined && (
         <div className="absolute -top-1 -right-1 bg-orange-500 text-white rounded-full h-4 w-4 flex items-center justify-center text-xs">
