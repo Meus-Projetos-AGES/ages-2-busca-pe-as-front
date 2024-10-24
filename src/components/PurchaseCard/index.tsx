@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 
-
 interface PartType {
   id: number;
   description: string;
@@ -13,6 +12,9 @@ interface PartType {
     release_year: string;
   };
   part_type: {
+    enumerator: string;
+  };
+  part_status: {
     enumerator: string;
   };
 }
@@ -41,6 +43,28 @@ const PurchaseCard: React.FC<PurchaseCardProps> = ({
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('pt-BR');
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'available':
+        return 'bg-green-100 text-green-800';
+      case 'ordered':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'sold':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    const statusMap: { [key: string]: string } = {
+      'available': 'Disponível',
+      'ordered': 'Encomendada',
+      'sold': 'Entregue',
+    };
+    return statusMap[status] || status;
   };
 
   return (
@@ -75,11 +99,16 @@ const PurchaseCard: React.FC<PurchaseCardProps> = ({
               key={pp.part.id}
               className={`p-3 rounded-lg ${partIndex !== 0 ? 'border-t pt-4' : ''}`}
             >
-              <div className="flex justify-between mb-2">
+              <div className="flex justify-between items-start mb-2">
                 <span className="font-semibold">{pp.part.description}</span>
-                <span className="font-semibold text-gray-600">
-                  R$ {pp.part.price.toLocaleString('pt-BR')}
-                </span>
+                <div className="flex flex-col items-end">
+                  <span className="font-semibold text-gray-600">
+                    R$ {pp.part.price.toLocaleString('pt-BR')}
+                  </span>
+                  <span className={`text-xs px-2 py-1 rounded-full mt-1 ${getStatusColor(pp.part.part_status.enumerator)}`}>
+                    {formatStatus(pp.part.part_status.enumerator)}
+                  </span>
+                </div>
               </div>
               <div className="flex justify-between text-sm text-gray-500">
                 <span>Tipo de peça</span>
