@@ -17,16 +17,22 @@ interface optionDto {
 }
 
 const pieceSchema = z.object({
-  nome: z.number().min(1, { message: "Nome da peça é obrigatório" }),
+  nome: z
+    .number()
+    .refine(value => value !== 0, { message: "Nome da peça é obrigatório" }),
   preco: z.string().min(1, { message: "Preço da peça é obrigatório" }),
   observacao: z.string().optional(),
 });
 
 const carSchema = z.object({
-  marca: z.number().min(1, { message: "Marca é obrigatória" }),
+  marca: z
+    .number()
+    .refine(value => value !== 0, { message: "Marca é obrigatória" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z.number().min(1, { message: "Modelo é obrigatório" }),
+  modelo: z
+    .number()
+    .refine(value => value !== 0, { message: "Modelo é obrigatório" }),
   data_de_compra: z
     .string()
     .min(1, { message: "Data de compra é obrigatória" }),
@@ -35,7 +41,7 @@ const carSchema = z.object({
 type CarData = z.infer<typeof carSchema>;
 
 interface PieceData {
-  nome: string;
+  nome: number;
   preco: string;
   id: string;
   observacao?: string;
@@ -44,8 +50,8 @@ interface PieceData {
 
 const CadastroCarro = () => {
 
-  const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
-  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "" }]);
+  const [carData, setCarData] = useState<CarData>({ marca: 0, ano: "", valor: "", modelo: 0, data_de_compra: "" });
+  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: 0, preco: "", id: "", observacao: "" }]);
   const [carErrors, setCarErrors] = useState<any>({});
 const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
@@ -161,9 +167,16 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    console.log(carData);
+
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {
       setCarErrors(carValidation.error.flatten().fieldErrors);
+      
+      const readableErrors = Object.fromEntries(Object.entries(carValidation.error.flatten().fieldErrors).map(([key, value]) => [key, value.join(', ')]));
+      console.log(readableErrors)
+
       return;
     } else {
       setCarErrors({});
