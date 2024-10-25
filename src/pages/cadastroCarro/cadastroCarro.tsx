@@ -1,3 +1,4 @@
+//eslint-disable @typescript-eslint/no-explicit-any
 import { useEffect, useState } from "react";
 import CarForm from "../../components/CarForm";
 import PieceForm from "../../components/PieceForm";
@@ -7,6 +8,8 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import BackButton from "../../components/BackButton";
 import api from "../../services/api";
+import { DecodedToken } from "../../dtos/decodedToken";
+import { jwtDecode } from "jwt-decode";
 
 interface optionDto {
   value: string;
@@ -14,17 +17,19 @@ interface optionDto {
 }
 
 const pieceSchema = z.object({
-  nome: z.string().min(1, { message: "Nome da peça é obrigatório" }),
+  nome: z.number().min(1, { message: "Nome da peça é obrigatório" }),
   preco: z.string().min(1, { message: "Preço da peça é obrigatório" }),
   observacao: z.string().optional(),
 });
 
 const carSchema = z.object({
-  marca: z.string().min(1, { message: "Marca é obrigatória" }),
+  marca: z.number().min(1, { message: "Marca é obrigatória" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z.string().min(1, { message: "Modelo é obrigatório" }),
-  data_de_compra: z.string().min(1, { message: "Data de compra é obrigatória" }),
+  modelo: z.number().min(1, { message: "Modelo é obrigatório" }),
+  data_de_compra: z
+    .string()
+    .min(1, { message: "Data de compra é obrigatória" }),
 });
 
 type CarData = z.infer<typeof carSchema>;
@@ -41,8 +46,8 @@ const CadastroCarro = () => {
 
   const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
   const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "" }]);
-  const [carErrors, setCarErrors] = useState<Partial<CarData>>({});
-  const [pieceErrors, setPieceErrors] = useState<Partial<PieceData>[]>([]);
+  const [carErrors, setCarErrors] = useState<any>({});
+const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const navigate = useNavigate();
 
@@ -154,7 +159,7 @@ const CadastroCarro = () => {
     setPieceForms(newPieces);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {
@@ -183,7 +188,45 @@ const CadastroCarro = () => {
       setPieceErrors([]);
     }
 
-    //submission logic
+    const formattedData = {
+      model: {
+        model_id: Number(carData.modelo),
+      },
+      release_year: carData.ano,
+      cost: parseFloat(carData.valor),
+      purchase_date: carData.data_de_compra,
+      parts: pieceForms.map((piece) => ({
+        part_type_id: Number(piece.nome),
+        description: piece.observacao,
+        price: parseFloat(piece.preco),
+      })),
+    };
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("No token found");
+      }
+
+      const decoded = jwtDecode<DecodedToken>(token);
+
+      const response = await api.post(
+        `/seller/${decoded.id}/cars`,
+        formattedData
+      );
+
+      if (response.status !== 201) {
+        throw new Error("Failed to submit data");
+      }
+
+      navigate("/home");
+
+      // Handle successful submission
+    } catch (error) {
+      console.error("Error submitting data:", error);
+      // Handle error
+    }
   };
 
   return (
