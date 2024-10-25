@@ -12,15 +12,14 @@ import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
 import LayoutMecanico from "../layouts/LayoutMecanico";
+import BuyerPurchases from "../pages/BuyerPurchases";
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* Exemplo de rota pública */}
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-        
         
       <Route element={<LayoutMecanico />}>
         <Route
@@ -33,6 +32,16 @@ const AppRoutes = () => {
         />
       </Route>
 
+        <Route element={<LayoutMecanico />}>
+          <Route
+            path="/mecanico/historico"
+            element={
+              <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+                <BuyerPurchases />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
 
         <Route
           path="/home"
