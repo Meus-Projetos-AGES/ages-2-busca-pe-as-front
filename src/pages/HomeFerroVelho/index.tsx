@@ -6,7 +6,7 @@ import Toast from "../../components/Toast";
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
-  
+
   const location = useLocation();
   const { createdCar } = location.state || {};
 
@@ -16,7 +16,6 @@ const Home: React.FC = () => {
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
-      
       <Toast message="Carro cadastrado com sucesso" isOpen={createdCar} />
       {/*botao de voltar*/}
       <div className="absolute top-6 left-6">
@@ -55,7 +54,7 @@ const Home: React.FC = () => {
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/relatorios")}
             icon="stonks.svg"
           >
             <span className="text-center text-sm mb-1">Rendimentos</span>

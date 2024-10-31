@@ -1,18 +1,22 @@
 import { Routes, Route } from "react-router-dom";
+
+import Layout from "../layouts/Layout";
+import LayoutMecanico from "../layouts/LayoutMecanico";
+
+import ProtectedRoute from "./ProtectedRoute";
+
 import HomeFerroVelho from "../pages/HomeFerroVelho";
 import Login from "../pages/Login";
 import LoginMecanico from "../pages/LoginMecanico";
-import ProtectedRoute from "./ProtectedRoute";
 import NotFound from "../pages/NotFound";
-import Layout from "../layouts/Layout";
 import CadastroFerrosVelhos from "../pages/cadastroFerroVelho/cadastroFerroVelhos";
 import CadastroRepresentante from "../pages/cadastroRepresentante/cadastroRepresentante";
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
-import LayoutMecanico from "../layouts/LayoutMecanico";
 import BuyerPurchases from "../pages/BuyerPurchases";
+import Reports from "../pages/Reports";
 
 const AppRoutes = () => {
   return (
@@ -20,17 +24,17 @@ const AppRoutes = () => {
       <Route element={<Layout />}>
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-        
-      <Route element={<LayoutMecanico />}>
-        <Route
-          path="/mecanico/busca"
-          element={
-            <ProtectedRoute allowedRoles={["buyer", "admin"]}>
-              <VehiclePartSearch />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+
+        <Route element={<LayoutMecanico />}>
+          <Route
+            path="/mecanico/busca"
+            element={
+              <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+                <VehiclePartSearch />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
 
         <Route element={<LayoutMecanico />}>
           <Route
@@ -71,6 +75,15 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="/relatorios"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <Reports />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/admin"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
@@ -97,7 +110,6 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Exemplo de rota catch all e não autorizada */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
