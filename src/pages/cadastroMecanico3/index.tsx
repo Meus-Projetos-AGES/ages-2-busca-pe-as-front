@@ -4,14 +4,14 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { jwtDecode } from "jwt-decode";
-import { DecodedToken } from "../../dtos/decodedToken";
+import Button from '../../components/Button';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const cpfRegex = /^\d{11}$/;
 
-const createUserFormSchema = z.object({
+const createUserFormSchema = z
+  .object({
   emailPessoal: z
     .string()
     .nonempty("O email é obrigatório")
@@ -21,9 +21,11 @@ const createUserFormSchema = z.object({
   usuario: z.string().min(4, "O usuário precisa de 5 caracteres"),
   password: z.string().min(4, "A senha precisa de 4 caracteres"),
   passwordMatch: z.string().min(4, "A senha precisa de 4 caracteres"),
-}).refine((data) => data.password === data.passwordMatch, {
-  message: "As senhas precisam ser iguais",
-  path: ["passwordMatch"], // Aplica o erro ao campo 'passwordMatch'
+
+})
+.refine((data) => data.password === data.passwordMatch, {
+  path: ['confirmarSenha'],
+  message: 'As senhas não coincidem',
 });
 
 
@@ -31,6 +33,7 @@ type CreateUserFormData = z.infer<typeof createUserFormSchema>;
 
 const MecanicoCadastro3 = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { formData } = location.state || {};
 
   useEffect(() => {
@@ -59,64 +62,72 @@ const MecanicoCadastro3 = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   
 
-  const registerUser = async (data: CreateUserFormData) => {
+  const registerUser = async (data: any) => {
     try {
-      setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
-      console.log("Registro bem-sucedido:", response.data);
-      localStorage.setItem("token", response.data.accessToken);
-      const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
 
-      window.location.href = "/mecanico-search";
+      setIsLoading(true);
+      const response = await axios.post(`http://localhost:3000/buyer`, data);
+      console.log('response: ', response)
+      alert('Usuário cadastrado com sucesso!');
+
+      // Navega para a próxima página com os dados combinados
+      navigate("/mecanico-cadastro3");
       
 
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        setErrorMessage(error.response?.data?.message || "Falha ao registrar");
+        setErrorMessage(error.response?.data?.message || "Falha no register");
       } else {
-        setErrorMessage("Falha ao registrar");
+        setErrorMessage("Falha no cadastro");
       }
     } finally {
       setIsLoading(false); // Finaliza o estado de carregamento
     }
   };
 
-  const onSubmit = (data: CreateUserFormData) => {
-
+  const onSubmit = async (data: CreateUserFormData) => {
+    
+    console.log("oi");
     const formattedData = {
       user: {
-        username: data.nomeRepresentante,
-        email: data.email,
-        password: data.senha,
-        document_number: data.cpf,
+        username: data.usuario, // Nome do representante do usuário
+        email: data.emailPessoal,
+        password: data.password,
+        document_number: data.cpf, // CPF do representante
+        role: {
+          enumerator: 'buyer', // Assume-se 'buyer' conforme o schema fornecido
+        },
       },
-      seller_code: cadastroFerroVelho.cdv,
-      company_name: cadastroFerroVelho.nomeEmpresa,
-      trading_name: cadastroFerroVelho.nomeFantasia,
-      document_number: cadastroFerroVelho.cnpj,
-      email: cadastroFerroVelho.email,
-      phone_country_code: '+55',
-      phone_area_code: cadastroFerroVelho.telefone.slice(0,2),
-      phone_number: cadastroFerroVelho.telefone.slice(2,11),
-      street: cadastroFerroVelho.endereco,
-      neighborhood: cadastroFerroVelho.bairro,
-      number: cadastroFerroVelho.numero,
-      city: cadastroFerroVelho.cidade,
-      state: cadastroFerroVelho.estado,
-      complement: cadastroFerroVelho.complemento,
-      postal_code: cadastroFerroVelho.cep,
+      company_name: formData.nomeEmpresa,
+      trading_name: formData.nomeFantasia,
+      document_number: formData.cnpj,
+      email: formData.email,
+      phone_country_code: formData.telefone.codigoPais,
+      phone_area_code: formData.telefone.codigoArea,
+      phone_number: formData.telefone.numero,
+      street: formData.endereco.rua,
+      neighborhood: formData.endereco.bairro,
+      number: formData.endereco.numero,
+      city: formData.endereco.cidade,
+      state: formData.endereco.estado,
+      complement: formData.endereco.complemento,
+      postal_code: formData.endereco.cep,
     };
 
-
     setErrorMessage(null);
-    registerUser(data);
+    registerUser(formattedData);
+
+  };
+  
+  const handleConfirmBack = () => {
+    navigate('/mecanico-cadastro2'); 
   };
 
   
   return (
     <div className="flex h-screen flex-col items-center bg-orange-500">
       <div className="flex w-[88%] h-fit shadow-lg rounded-lg overflow-hidden bg-white flex-col justify-center items-center mt-12 p-6">
-        <ArrowBackIcon className="mb-7 relative right-[155px] " />
+        <ArrowBackIcon onClick={handleConfirmBack} className="mb-7 relative right-[155px] " />
         <h1 className="text-[34px] font-bold mb-3">Cadastro Pessoal</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
           <div>
@@ -191,13 +202,14 @@ const MecanicoCadastro3 = () => {
             )}
           </div>
 
-          <button
-            type="submit"
+          <Button
+            isFluid={true}
+            onClick={handleSubmit(onSubmit)}
             className="w-full bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition mt-60 mb-2"
             disabled={isLoading}
           >
             {isLoading ? "Carregando..." : "Registrar"}
-          </button>
+          </Button>
         </form>
         {errorMessage && <p className="text-red-500 text-sm mt-4">{errorMessage}</p>}
       </div>

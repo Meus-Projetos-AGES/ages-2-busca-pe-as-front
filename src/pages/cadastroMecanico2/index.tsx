@@ -3,9 +3,7 @@ import Input from "../../components/Input";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { jwtDecode } from "jwt-decode";
-import { DecodedToken } from "../../dtos/decodedToken";
+import {  useState } from "react";
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -69,11 +67,14 @@ const MecanicoCadastro2 = () => {
     registerUser(data);
   };
 
-  
+  const handleConfirmBack = () => {
+    navigate('/mecanico-cadastro'); 
+  };
+
   return (
     <div className="flex h-screen overflow-auto flex-col items-center bg-orange-500">
       <div className="flex w-[88%] h-fit shadow-lg rounded-lg bg-white flex-col justify-center items-center mt-12 mb-8 p-6">
-        <ArrowBackIcon className="mb-7 relative right-[155px] " />
+        <ArrowBackIcon onClick={handleConfirmBack} className="mb-7 relative right-[155px] " />
         <h1 className="text-[34px] font-bold mb-3">Cadastro Empresa</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
           <div>

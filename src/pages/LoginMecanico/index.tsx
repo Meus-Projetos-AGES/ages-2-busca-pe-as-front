@@ -66,9 +66,7 @@ const Login = () => {
     loginUser(data);
   };
 
-  const togglePasswordVisibility = () => {
-    setShowPassword((prevState) => !prevState); // Alterna entre mostrar e esconder senha
-  };
+
 
   return (
     <div className="flex h-screen flex-col items-center bg-orange-500">
@@ -80,7 +78,7 @@ const Login = () => {
         <h1 className="text-3xl font-bold mb-3">Entrar</h1>
         <div className="mb-7 flex gap-1">
           <h1 className="text-xs font-boldtext-neutral-500">Não tem uma conta? </h1>
-          <a href="" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
+          <a href="mecanico-cadastro" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
           <div>
