@@ -8,7 +8,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useNavigate } from "react-router-dom";
 
 const cnpjRegex = /^\d{14}$/;
-const telefoneRegex = /^\d{10,11}$/;
+const telefoneRegex = /^\d{13,14}$/;
 
 const createUserFormSchema = z.object({
   email: z
@@ -16,8 +16,9 @@ const createUserFormSchema = z.object({
     .nonempty("O email é obrigatório")
     .email("Formato de email inválido")
     .toLowerCase(),
+    nomeEmpresa: z.string().min(3,{message: 'Nome muito pequeno'}),
     cnpj: z.string().regex(cnpjRegex, { message: 'CNPJ deve ter 14 dígitos numéricos' }),
-    telefone: z.string().regex(telefoneRegex, { message: 'Telefone inválido' }),
+    telefone: z.string().min(13, { message: 'Telefone inválido' }),
 });
 
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
@@ -43,6 +44,20 @@ const MecanicoCadastro = () => {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [telefone, setTelefone] = useState('');
+
+  const handleTelefoneChange = (event: { target: { value: string; }; }) => {
+    const input = event.target.value.replace(/\D/g,''); // Remove qualquer coisa que não seja número
+    const ddd = input.slice(0, 2);
+    const numero = input.slice(2);
+
+    let formatted = '';
+    if (ddd) formatted += `(${ddd})`;
+    if (numero) formatted += numero.slice(0, 9); // Limita a 8 dígitos para o número principal
+    
+
+    setTelefone(formatted);
+  };
   
 
   const registerUser = async (data: CreateUserFormData) => {
@@ -76,6 +91,18 @@ const MecanicoCadastro = () => {
         <ArrowBackIcon onClick={handleConfirmBack} className="mb-7 relative right-[155px] " />
         <h1 className="text-[34px] font-bold mb-3">Cadastro Empresa</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
+        <div>
+            <Input
+              label="Nome empresa"
+              name="nomeEmpresa"
+              register={register("nomeEmpresa")}
+              placeholder="Digite o nome da empresa"
+              borderRadius="rounded-md"
+            />
+            {errors.email && (
+              <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
+            )}
+          </div>
           <div>
             <Input
               type="email"
@@ -111,6 +138,8 @@ const MecanicoCadastro = () => {
                     name="telefone"
                     type="tel"
                     placeholder="Digite o telefone"
+                    value={telefone}
+                    onChange={handleTelefoneChange}
                     register={register('telefone')}
                     autoComplete="tel"
                     borderRadius="rounded-md"

@@ -37,6 +37,10 @@ const MecanicoCadastro3 = () => {
   const { formData } = location.state || {};
 
   useEffect(() => {
+     const match = formData.telefone.match(/\((\d{2})\)/);
+     formData.codigoArea = match[1];
+     formData.numeroTelefone  = formData.telefone.replace(/^\(\d{2}\)/, '').trim();
+     formData.codigoPais = "+55"
     if (formData) {
       // Faz o log das informações recebidas
       console.log("Dados recebidos na segunda etapa:", formData);
@@ -99,12 +103,12 @@ const MecanicoCadastro3 = () => {
         },
       },
       company_name: formData.nomeEmpresa,
-      trading_name: formData.nomeFantasia,
+      trading_name: formData.nomeEmpresa,
       document_number: formData.cnpj,
       email: formData.email,
       phone_country_code: formData.telefone.codigoPais,
       phone_area_code: formData.telefone.codigoArea,
-      phone_number: formData.telefone.numero,
+      phone_number: formData.telefone.numeroTelefone,
       street: formData.endereco.rua,
       neighborhood: formData.endereco.bairro,
       number: formData.endereco.numero,
