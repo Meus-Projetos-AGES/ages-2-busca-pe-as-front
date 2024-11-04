@@ -13,6 +13,7 @@ import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
 import LayoutMecanico from "../layouts/LayoutMecanico";
 import BuyerPurchases from "../pages/BuyerPurchases";
+import Carrinho from "../pages/Carrinho";
 
 const AppRoutes = () => {
   return (
@@ -20,17 +21,17 @@ const AppRoutes = () => {
       <Route element={<Layout />}>
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
-        
-      <Route element={<LayoutMecanico />}>
-        <Route
-          path="/mecanico/busca"
-          element={
-            <ProtectedRoute allowedRoles={["buyer", "admin"]}>
-              <VehiclePartSearch />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+
+        <Route element={<LayoutMecanico />}>
+          <Route
+            path="/mecanico/busca"
+            element={
+              <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+                <VehiclePartSearch />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
 
         <Route element={<LayoutMecanico />}>
           <Route
@@ -38,6 +39,17 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["buyer", "admin"]}>
                 <BuyerPurchases />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        <Route element={<LayoutMecanico />}>
+          <Route
+            path="/mecanico/carrinho"
+            element={
+              <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+                <Carrinho />
               </ProtectedRoute>
             }
           />
