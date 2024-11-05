@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+ 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef } from "react";
 
@@ -43,14 +43,12 @@ const years = Array.from({ length: 70 }, (_, i) => ({
 
 const VehiclePartSearch: React.FC = () => {
   const [state, setState] = useState(defaultState);
-  const [alreadySearch, setAlreadySearch] = useState(false);
-  const [toggleFilter, setToggleFilter] = useState(false);
+  const [toggleFilter, setToggleFilter] = useState(true);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
       handleFetchBrands();
-      handleSearchParts();
       isFirstRender.current = false;
     }
   }, []);
@@ -96,9 +94,6 @@ const VehiclePartSearch: React.FC = () => {
   };
 
   const handleSearchParts = async () => {
-    if (!alreadySearch) {
-      return;
-    }
     setState((prevState) => ({ ...prevState, searchLoading: true }));
     const params = {
       ...(state.carBrand?.value && { brand_id: state.carBrand.value }),
@@ -122,9 +117,8 @@ const VehiclePartSearch: React.FC = () => {
   };
 
   const onSearch = () => {
-    setAlreadySearch(true);
-    setToggleFilter(true);
     handleSearchParts();
+    setToggleFilter(false);
   };
 
   const onClear = () => {
@@ -167,7 +161,7 @@ const VehiclePartSearch: React.FC = () => {
           Busque sua peça
         </h2>
         <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-hidden">
-          {alreadySearch && toggleFilter ? (
+          {!toggleFilter ? (
             <div className="flex justify-end items-center">
               <div onClick={() => setToggleFilter(!toggleFilter)}>
                 <Tune
