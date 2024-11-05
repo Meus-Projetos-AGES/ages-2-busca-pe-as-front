@@ -1,11 +1,13 @@
 import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
+import ContainerPedidos from "../../components/ContainerPedidos";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
 interface Car {
   id: string;
   carName: string;
@@ -17,14 +19,22 @@ interface Car {
   currentReturn: number;
 }
 
+interface Order {
+  id: string;
+  item: string;
+  price: number;
+  date: string;
+  status: "Em estoque" | "Enviado" | "Indisponível";
+}
+
 function useQuery() {
   return new URLSearchParams(useLocation().search);
 }
 
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const query = useQuery();
-
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,23 +42,22 @@ function MeuEstoque() {
     if (!token) {
       throw new Error("No token found");
     }
-    
-    let sellerId
-    
-    const queryParam = query.get("seller")
-    
+
+    let sellerId;
+    const queryParam = query.get("seller");
+
     if (queryParam) {
-      sellerId = queryParam
+      sellerId = queryParam;
     } else {
       const decoded = jwtDecode<DecodedToken>(token);
-      sellerId = decoded.id
+      sellerId = decoded.id;
     }
 
     const getStock = async () => {
       try {
         const response = await api.get(`/seller/${sellerId}/cars`, {
           headers: {
-            Authorization: `Bearer ${token}`,
+            // Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
         });
@@ -66,12 +75,36 @@ function MeuEstoque() {
 
         setStock(adjustedData);
       } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error("Error fetching stock data:", error);
+      }
+    };
+
+    const getOrders = async () => {
+      try {
+        const response = await api.get(`/seller/${sellerId}/orders`, {
+          headers: {
+            // Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const adjustedOrders = response.data.map((order: any) => ({
+          id: order.id,
+          item: order.item.name,
+          price: order.price,
+          date: new Date(order.date).toLocaleDateString("pt-BR"),
+          status: order.status,
+        }));
+
+        setOrders(adjustedOrders);
+      } catch (error) {
+        console.error("Error fetching orders:", error);
       }
     };
 
     getStock();
-  }, []);
+    getOrders();
+  }, [query]);
 
   return (
     <div className="bg-orange-100 min-h-screen">
@@ -90,27 +123,27 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
+      <ContainerPedidos orders={orders} />
       <ContainerEstoque>
-        {
-          stock.length === 0 && (
-            <h1 className="text-2xl text-center mt-10">
-              Você ainda não possui carros cadastrados
-            </h1>
-          )
-        }
-        {stock.map((car) => (
-          <CarCard
-            key={car.id}
-            idCar={car.id}
-            carName={car.carName}
-            costs={car.costs}
-            currentReturn={car.currentReturn}
-            purchaseDate={car.purchaseDate}
-            registeredParts={car.registeredParts}
-            expectedReturn={car.expectedReturn}
-            soldParts={car.soldParts || 0}
-          />
-        ))}
+        {stock.length === 0 ? (
+          <h1 className="text-center text-gray-600">
+            Você ainda não possui carros cadastrados
+          </h1>
+        ) : (
+          stock.map((car) => (
+            <CarCard
+              key={car.id}
+              idCar={car.id}
+              carName={car.carName}
+              costs={car.costs}
+              currentReturn={car.currentReturn}
+              purchaseDate={car.purchaseDate}
+              registeredParts={car.registeredParts}
+              expectedReturn={car.expectedReturn}
+              soldParts={car.soldParts || 0}
+            />
+          ))
+        )}
       </ContainerEstoque>
     </div>
   );

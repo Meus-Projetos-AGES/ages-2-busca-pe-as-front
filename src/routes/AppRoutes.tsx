@@ -17,6 +17,7 @@ import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
 import VehiclePartSearch from "../pages/VehiclePartSearch";
 import BuyerPurchases from "../pages/BuyerPurchases";
 import Reports from "../pages/Reports";
+import Carrinho from "../pages/Carrinho";
 
 const AppRoutes = () => {
   return (
@@ -42,6 +43,17 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["buyer", "admin"]}>
                 <BuyerPurchases />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        <Route element={<LayoutMecanico />}>
+          <Route
+            path="/mecanico/carrinho"
+            element={
+              <ProtectedRoute allowedRoles={["buyer", "admin"]}>
+                <Carrinho />
               </ProtectedRoute>
             }
           />
