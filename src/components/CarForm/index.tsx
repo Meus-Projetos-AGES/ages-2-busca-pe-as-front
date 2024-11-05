@@ -9,7 +9,7 @@ interface CarData {
     data_de_compra: string;
   }
 
-interface optionDto {
+interface DropdownOption {
   value: string;
   label: string;
 }
@@ -17,10 +17,10 @@ interface optionDto {
 interface CarFormProps {
   carData: CarData;
   carErrors: Partial<CarData>;
-  carBrand: optionDto[];
-  carModel: optionDto[];
+  carBrand: DropdownOption[];
+  carModel: DropdownOption[];
   onCarInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onBrandSelect: (option: optionDto) => void;
+  onBrandSelect: (option: DropdownOption) => void;
 }
 
 const CarForm = ({
@@ -29,7 +29,7 @@ const CarForm = ({
   carBrand,
   carModel,
   onCarInputChange,
-  onBrandSelect
+  onBrandSelect,
 }: CarFormProps) => {
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 70 }, (_, i) => ({
@@ -48,13 +48,13 @@ const CarForm = ({
               name="marca"
               value={carData.marca}
               onOptionSelect={(option) => {
-                onCarInputChange({
-                  target: { name: "marca", value: option.value },
-                } as unknown as React.ChangeEvent<HTMLInputElement>);
-                onBrandSelect(option);
+          onBrandSelect(option);
+          onCarInputChange({
+            target: { name: "marca", value: option.value },
+          } as unknown as React.ChangeEvent<HTMLInputElement>);
               }}
             />
-            {carErrors.modelo && <p className="text-red-500 mt-1">{carErrors.modelo}</p>}
+            {carErrors.marca && <p className="text-red-500 mt-1">{carErrors.marca}</p>}
           </div>
           <div>
             <Dropdown

@@ -139,6 +139,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       setCarModel(modelAdated);
     };
     if (carBrandSelected) {
+      console.log("fetching models");
       fetchModel();
     }
   }, [carBrandSelected]);
