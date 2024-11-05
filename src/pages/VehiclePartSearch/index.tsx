@@ -1,13 +1,13 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+
 import Select from "react-select";
-import {
-  HourglassEmpty,
-  Tune
-} from "@mui/icons-material";
+import { HourglassEmpty, Tune } from "@mui/icons-material";
+import { CircularProgress } from "@mui/material";
+
 import api from "../../services/api";
 import CarCardSearch from "../../components/CarCardSearch";
-import { CircularProgress } from "@mui/material";
 
 interface VehiclePartSearchState {
   brandLoading: boolean;
@@ -41,7 +41,7 @@ const years = Array.from({ length: 70 }, (_, i) => ({
   label: (currentYear - i).toString(),
 }));
 
-const VehiclePartSearch = () => {
+const VehiclePartSearch: React.FC = () => {
   const [state, setState] = useState(defaultState);
   const [alreadySearch, setAlreadySearch] = useState(false);
   const [toggleFilter, setToggleFilter] = useState(false);
@@ -167,10 +167,13 @@ const VehiclePartSearch = () => {
           Busque sua peça
         </h2>
         <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-hidden">
-          {(alreadySearch && toggleFilter) ? (
+          {alreadySearch && toggleFilter ? (
             <div className="flex justify-end items-center">
-              <div onClick={()=>setToggleFilter(!toggleFilter)}>
-                <Tune className="text-accent cursor-pointer" style={{ fontSize: 32 }} />
+              <div onClick={() => setToggleFilter(!toggleFilter)}>
+                <Tune
+                  className="text-accent cursor-pointer"
+                  style={{ fontSize: 32 }}
+                />
               </div>
             </div>
           ) : (
@@ -256,9 +259,7 @@ const VehiclePartSearch = () => {
               <CircularProgress />
             </div>
           ) : (
-            <div
-              className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full"
-            >
+            <div className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full">
               {!state.partsResult.length ? (
                 <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
                   <HourglassEmpty style={{ fontSize: 48 }} />
