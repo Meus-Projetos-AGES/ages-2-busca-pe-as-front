@@ -19,7 +19,7 @@ const ContainerPedidos: React.FC<ContainerPedidosProps> = ({ orders }) => {
   };
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md w-full max-w-6xl mx-auto mt-6 border border-gray-200">
+    <div className="bg-white p-4 rounded-lg shadow-md w-full max-w-6xl mt-6 border border-gray-200">
       <h2 className="text-2xl font-bold mb-4 text-gray-800">Pedidos de compra</h2>
 
       {orders.length === 0 ? (

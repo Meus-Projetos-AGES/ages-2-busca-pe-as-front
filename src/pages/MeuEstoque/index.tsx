@@ -55,12 +55,7 @@ function MeuEstoque() {
 
     const getStock = async () => {
       try {
-        const response = await api.get(`/seller/${sellerId}/cars`, {
-          headers: {
-            // Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await api.get(`/seller/${sellerId}/cars`);
 
         const adjustedData = response.data.map((car: any) => ({
           id: car.id,
@@ -81,12 +76,7 @@ function MeuEstoque() {
 
     const getOrders = async () => {
       try {
-        const response = await api.get(`/seller/${sellerId}/orders`, {
-          headers: {
-            // Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await api.get(`/seller/${sellerId}/purchases`);
 
         const adjustedOrders = response.data.map((order: any) => ({
           id: order.id,
@@ -104,7 +94,7 @@ function MeuEstoque() {
 
     getStock();
     getOrders();
-  }, [query]);
+  }, []);
 
   return (
     <div className="bg-orange-100 min-h-screen">
@@ -123,7 +113,9 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
-      <ContainerPedidos orders={orders} />
+      <div className="px-6">
+        <ContainerPedidos orders={orders} />
+      </div>
       <ContainerEstoque>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">
