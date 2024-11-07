@@ -6,8 +6,9 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { DecodedToken } from "../../dtos/decodedToken";
-import { useNavigate } from "react-router-dom";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import api from "../../services/api";
+import Toast from "../../components/Toast";
 
 const createUserFormSchema = z.object({
   email: z
@@ -34,7 +35,6 @@ const Login = () => {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      console.log("Token encontrado:", token);
       localStorage.removeItem("token");
     }
   }, []);
@@ -46,7 +46,6 @@ const Login = () => {
     try {
       setIsLoading(true);
       const response = await api.post(`/auth/sign_in`, data);
-      console.log("Login bem-sucedido:", response.data);
       localStorage.setItem("token", response.data.accessToken);
       const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
       if(decoded?.role !== "buyer") {
@@ -71,8 +70,12 @@ const Login = () => {
     loginUser(data);
   };
 
+  const location = useLocation();
+  const { createdBuyer } = location.state || {};
+
   return (
     <div className="flex h-screen flex-col items-center bg-orange-500">
+      <Toast message="Usuário cadastrado com sucesso" isOpen={createdBuyer} />
       <div className="mb-12 mt-10">
         <img src="/logoprojeto.png" alt="Logo" className="rounded-full size-24" />
       </div>
@@ -81,7 +84,9 @@ const Login = () => {
         <h1 className="text-3xl font-bold mb-3">Entrar</h1>
         <div className="mb-7 flex gap-1">
           <h1 className="text-xs font-boldtext-neutral-500">Não tem uma conta? </h1>
-          <a href="" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
+          <Link to="/mecanico-cadastro" className="underline text-xs text-blue-400 font-boldtext-neutral-500">
+            Cadastre-se
+          </Link>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md flex flex-col space-y-4">
           <div>

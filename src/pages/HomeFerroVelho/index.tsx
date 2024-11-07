@@ -1,18 +1,22 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import BackButton from "../../components/BackButton";
 import ButtonHome from "../../components/ButtonHome";
+import Toast from "../../components/Toast";
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
 
+  const location = useLocation();
+  const { createdCar } = location.state || {};
+
   const handleLogout = () => {
-    console.log("quit_homescreen");
     navigate("/"); // <== voltar
   };
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
+      <Toast message="Carro cadastrado com sucesso" isOpen={createdCar} />
       {/*botao de voltar*/}
       <div className="absolute top-6 left-6">
         <BackButton showModalOnBack={true} onConfirmBack={handleLogout} />
@@ -42,7 +46,7 @@ const Home: React.FC = () => {
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/meu-estoque")}
+            onClick={() => navigate("/estoque")}
             icon="estoque.svg"
           >
             <span className="text-center text-sm mb-1">Ver Estoque</span>
@@ -50,7 +54,7 @@ const Home: React.FC = () => {
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/relatorios")}
             icon="stonks.svg"
           >
             <span className="text-center text-sm mb-1">Rendimentos</span>

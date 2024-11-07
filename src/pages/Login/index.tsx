@@ -50,7 +50,7 @@ const Login = () => {
       
   
       if(decoded?.role === "admin") {
-        navigate("/parcial-admin");
+        navigate("/admin");
       } else {
         navigate("/home");
       }

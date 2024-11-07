@@ -1,13 +1,15 @@
+ 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
+
 import Select from "react-select";
-import {
-  HourglassEmpty,
-  Tune
-} from "@mui/icons-material";
+import { HourglassEmpty, Tune } from "@mui/icons-material";
+import { CircularProgress } from "@mui/material";
+
 import api from "../../services/api";
 import CarCardSearch from "../../components/CarCardSearch";
-import { CircularProgress } from "@mui/material";
+import { Part } from "../../utils/types/entities";
+import { useBuyerStore } from "../../store";
 
 interface VehiclePartSearchState {
   brandLoading: boolean;
@@ -41,16 +43,14 @@ const years = Array.from({ length: 70 }, (_, i) => ({
   label: (currentYear - i).toString(),
 }));
 
-const VehiclePartSearch = () => {
+const VehiclePartSearch: React.FC = () => {
   const [state, setState] = useState(defaultState);
-  const [alreadySearch, setAlreadySearch] = useState(false);
-  const [toggleFilter, setToggleFilter] = useState(false);
+  const [toggleFilter, setToggleFilter] = useState(true);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
       handleFetchBrands();
-      handleSearchParts();
       isFirstRender.current = false;
     }
   }, []);
@@ -96,9 +96,6 @@ const VehiclePartSearch = () => {
   };
 
   const handleSearchParts = async () => {
-    if (!alreadySearch) {
-      return;
-    }
     setState((prevState) => ({ ...prevState, searchLoading: true }));
     const params = {
       ...(state.carBrand?.value && { brand_id: state.carBrand.value }),
@@ -122,9 +119,8 @@ const VehiclePartSearch = () => {
   };
 
   const onSearch = () => {
-    setAlreadySearch(true);
-    setToggleFilter(true);
     handleSearchParts();
+    setToggleFilter(false);
   };
 
   const onClear = () => {
@@ -152,6 +148,10 @@ const VehiclePartSearch = () => {
       color: "#a0aec0",
     }),
   };
+  
+  const addPartToCart = useBuyerStore((state) => state.addToCart);
+  
+  const cartItems = useBuyerStore((state) => state.cart);
 
   return (
     <div className="flex flex-col items-center h-full bg-orange-500">
@@ -167,10 +167,13 @@ const VehiclePartSearch = () => {
           Busque sua peça
         </h2>
         <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-hidden">
-          {(alreadySearch && toggleFilter) ? (
+          {!toggleFilter ? (
             <div className="flex justify-end items-center">
-              <div onClick={()=>setToggleFilter(!toggleFilter)}>
-                <Tune className="text-accent cursor-pointer" style={{ fontSize: 32 }} />
+              <div onClick={() => setToggleFilter(!toggleFilter)}>
+                <Tune
+                  className="text-accent cursor-pointer"
+                  style={{ fontSize: 32 }}
+                />
               </div>
             </div>
           ) : (
@@ -256,9 +259,7 @@ const VehiclePartSearch = () => {
               <CircularProgress />
             </div>
           ) : (
-            <div
-              className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full"
-            >
+            <div className="w-full flex-grow overflow-y-auto no-scrollbar mt-4 h-full">
               {!state.partsResult.length ? (
                 <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
                   <HourglassEmpty style={{ fontSize: 48 }} />
@@ -270,10 +271,11 @@ const VehiclePartSearch = () => {
                     <CarCardSearch
                       index={index}
                       key={index}
+                      alreadyInCart={cartItems.some((item) => item.id === part.id)}
                       model={part.car.model.enumerator}
                       name={part.part_type.enumerator}
                       onClick={() =>
-                        console.log("Adicionado ao carrinho: ", part)
+                        addPartToCart(part)
                       }
                       price={part.price}
                       year={part.car.release_year}

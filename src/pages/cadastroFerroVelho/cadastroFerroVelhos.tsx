@@ -35,7 +35,7 @@ const vendedorSchema = z.object({
   cnpj: z.string().regex(cnpjRegex, { message: 'CNPJ deve ter 14 dígitos numéricos' }),
   email: z.string().email({ message: 'Email inválido' }),
   telefone: z.string().regex(telefoneRegex, { message: 'Telefone inválido' }),
-  cdv: z.string().min(1, { message: 'CDV é obrigatório' }),
+  cdv: z.string().min(11, { message: 'CDV é obrigatório' }).max(11, { message: 'CDV deve ter 11 dígitos' }),
   cep: z.string().regex(cepRegex, { message: 'CEP deve ter 8 dígitos numéricos' }),
   endereco: z.string().min(1, { message: 'Endereço é obrigatório' }),
   numero: z.string().min(1, { message: 'Número é obrigatório' }),
@@ -90,14 +90,13 @@ const CadastroFerroVelho: React.FC = () => {
   };
 
   const onSubmit = (data: FormData) => {
-    console.log('Dados do Vendedor:', data);
     setCadastroFerroVelho(data);
     navigate('/cadastro-representante'); 
   };
 
   const handleBackClick = () => {
     setCadastroFerroVelho({}); 
-    navigate('/'); 
+    navigate(-1); 
   };
 
   const hasFormData = Object.keys(cadastroFerroVelho).length > 0;
