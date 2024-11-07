@@ -66,11 +66,14 @@ const EditarCarro = ({
   car_id
 }: EditarCarroProps
 ) => {
-  
+
+  //mock parts
   const parts = [
-    { nome: 1, preco: "100.00", id: "1", observacao: "Peça A" },
-    { nome: 2, preco: "200.00", id: "2", observacao: "Peça B" },
-    { nome: 3, preco: "300.00", id: "3", observacao: "Peça C" },
+    //editar primeira peça, adicionar outras duas
+    { nome: 1, preco: "100.00", id: "", observacao: "Peça A" },
+    { nome: 2, preco: "200.00", id: "", observacao: "Peça B" },
+    { nome: 3, preco: "300.00", id: "", observacao: "Peça C" },
+
   ];
 
   const [carData, setCarData] = useState<CarData>({ marca: marca, ano: ano, valor: valor, modelo: modelo, data_de_compra: data_de_compra });
@@ -162,7 +165,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       setCarModel(modelAdated);
     };
     if (carBrandSelected) {
-      console.log("fetching models");
+      //console.log("fetching models");
       fetchModel();
     }
   }, [carBrandSelected]);
@@ -224,19 +227,17 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       setPieceErrors([]);
     }
 
-    const formattedData = {
+    const formattedCar = {
       model: {
         model_id: Number(carData.modelo),
       },
       release_year: carData.ano,
       cost: parseFloat(carData.valor),
       purchase_date: carData.data_de_compra,
-      parts: pieceForms.map((piece) => ({
-        part_type_id: Number(piece.nome),
-        description: piece.observacao,
-        price: parseFloat(piece.preco),
-      })),
     };
+
+    const existingParts = pieceForms.filter(piece => piece.id);
+    const newParts = pieceForms.filter(piece => !piece.id);
 
     try {
       const token = localStorage.getItem("token");
@@ -246,15 +247,56 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       }
 
       const decoded = jwtDecode<DecodedToken>(token);
-      console.log(decoded.id);
+      //console.log(decoded.id);
 
-      const response = await api.put(
+      const carResponse = await api.put(
         `/seller/${decoded.id}/cars/${car_id}`,
-        formattedData
+        formattedCar
       );
 
-      if (response.status < 200 || response.status >= 300) {
-        throw new Error(`Failed to submit data: ${response.statusText}`);
+      if (carResponse.status < 200 || carResponse.status >= 300) {
+        throw new Error(`Failed to submit car data: ${carResponse.statusText}`);
+      }
+
+      // Update existing parts
+      for (const part of existingParts) {
+        const partData = {
+          part_status_id: 1,
+          part_type_id: Number(part.nome),
+          description: part.observacao,
+          price: parseFloat(part.preco),
+        };
+        const id = Number(part.id);
+
+        const partResponse = await api.put(
+          `/part/${id}`,
+          partData
+        );
+
+        if (partResponse.status < 200 || partResponse.status >= 300) {
+          console.log("Error updating old parts");
+          throw new Error(`Failed to update part data: ${partResponse.statusText}`);
+        }
+      }
+
+      // Add new parts
+      for (const part of newParts) {
+        const partData = {
+          car_id: car_id,
+          part_type_id: Number(part.nome),
+          description: part.observacao,
+          price: parseFloat(part.preco),
+        };
+
+        const partResponse = await api.post(
+          `/part`,
+          partData
+        );
+
+        if (partResponse.status < 200 || partResponse.status >= 300) {
+          console.log("Error adding new parts");
+          throw new Error(`Failed to add part data: ${partResponse.statusText}`);
+        }
       }
 
       navigate("/home");

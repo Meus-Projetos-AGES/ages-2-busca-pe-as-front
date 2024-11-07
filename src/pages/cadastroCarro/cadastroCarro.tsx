@@ -139,13 +139,13 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       setCarModel(modelAdated);
     };
     if (carBrandSelected) {
-      console.log("fetching models");
+      //console.log("fetching models");
       fetchModel();
     }
   }, [carBrandSelected]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: 0, preco: "", id: "", observacao: "" }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -169,7 +169,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log(carData);
+    //console.log(carData);
 
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {
