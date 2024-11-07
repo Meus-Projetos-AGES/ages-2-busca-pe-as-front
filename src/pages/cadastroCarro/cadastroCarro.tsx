@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Input from "../../components/Input";
 import BackButton from "../../components/BackButton";
 import Dropdown from "../../components/Dropdown";
@@ -13,17 +13,17 @@ import { jwtDecode } from "jwt-decode";
 import { useNavigate } from "react-router-dom";
 
 const carSchema = z.object({
-  marca: z.string().min(1, { message: "Marca é obrigatória" }),
+  marca: z.number().min(1, { message: "Marca é obrigatória" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z.string().min(1, { message: "Modelo é obrigatório" }),
+  modelo: z.number().min(1, { message: "Modelo é obrigatório" }),
   data_de_compra: z
     .string()
     .min(1, { message: "Data de compra é obrigatória" }),
 });
 
 const pieceSchema = z.object({
-  nome: z.string().min(1, { message: "Nome da peça é obrigatório" }),
+  nome: z.number().min(1, { message: "Nome da peça é obrigatório" }),
   preco: z.string().min(1, { message: "Preço da peça é obrigatório" }),
   observacao: z.string().optional(),
 });
@@ -48,18 +48,104 @@ const CadastroCarro = () => {
     modelo: "",
     data_de_compra: "",
   });
+  const [carBrandSelected, setCarBrandSelected] = useState("");
+  const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
+  const [carPart, setCarPart] = useState<optionDto[] | []>([]);
+  const [carModel, setCarModel] = useState<optionDto[] | []>([]);
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 70 }, (_, i) => ({
+    value: (currentYear - i).toString(),
+    label: (currentYear - i).toString(),
+  }));
+  
+  
+  useEffect(() => {
+    const fetchBrands = async () => {
+      const data = await api.get(`/brand`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
+      
+      if (!data) {
+        return;
+      }
+
+      const brandAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarBrand(brandAdated);
+    };
+
+    const fetchParts = async () => {
+      const data = await api
+        .get(`/part`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching parts: ", error));
+
+      if (!data) {
+        return;
+      }
+
+      const partAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarPart(partAdated);
+    };
+
+    fetchBrands();
+    fetchParts();
+  }, []);
+
+  useEffect(() => {
+    const fetchModel = async () => {
+      const data = await api
+        .get(`/brand/${carBrandSelected}/model`)
+        .then((response) => response.data)
+        .catch((error) => console.error("Error fetching models: ", error));
+
+      if (!data) {
+        return;
+      }
+
+      const modelAdated = data.map(
+        (item: { enumerator: string; id: string }) => {
+          return {
+            label: item.enumerator,
+            value: item.id,
+          };
+        }
+      );
+
+      setCarModel(modelAdated);
+    };
+    if (carBrandSelected) {
+      fetchModel();
+    }
+  }, [carBrandSelected]);
 
   const [pieceForms, setPieceForms] = useState<partDto[]>([
     { nome: "", preco: "", observacao: "", id: "" },
   ]);
-  
+
   const navigate = useNavigate();
 
   const [carErrors, setCarErrors] = useState<any>({});
   const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", observacao: "", id: "" }]);
+    setPieceForms([
+      ...pieceForms,
+      { nome: "", preco: "", observacao: "", id: "" },
+    ]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -134,30 +220,32 @@ const CadastroCarro = () => {
         price: parseFloat(piece.preco),
       })),
     };
-  
-    try {
-      
-      const token = localStorage.getItem('token');
-      
-      if (!token) {
-        throw new Error('No token found');
-      }
-      
-      const decoded = jwtDecode<DecodedToken>(token);
-      
-      
-      const response = await api.post(`/seller/${decoded.id}/cars`, formattedData);
 
-  
-      if (response.status !== 201) {
-        throw new Error('Failed to submit data');
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("No token found");
       }
-      
-      navigate('/home');
-  
+
+      const decoded = jwtDecode<DecodedToken>(token);
+
+      const response = await api.post(
+        `/seller/${decoded.id}/cars`,
+        formattedData
+      );
+
+      if (response.status !== 201) {
+        throw new Error("Failed to submit data");
+      }
+
+      navigate("/home", {
+        state: { createdCar: true }
+      });
+
       // Handle successful submission
     } catch (error) {
-      console.error('Error submitting data:', error);
+      console.error("Error submitting data:", error);
       // Handle error
     }
   };
@@ -186,13 +274,15 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Marca"}
-                      options={[{ label: "Honda", value: "Honda" }, { label: "Fiat", value: "Fiat" }, { label: "Renaut", value: "Renaut" }]}
+                      options={carBrand}
                       name="marca"
-                      value={carData.marca}
-                      onOptionSelect={(option: optionDto) =>
+                      value={carBrandSelected}
+                      onOptionSelect={(option: optionDto) =>{
+                        setCarBrandSelected(option.value);
                         handleCarInputChange({
                           target: { name: "marca", value: option.value },
                         } as unknown as React.ChangeEvent<HTMLInputElement>)
+                      }
                       }
                     />
                     {carErrors.marca && (
@@ -202,7 +292,7 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Ano"}
-                      options={[{ label: "2020", value: "2020" }, { label: "2021", value: "2021" }, { label: "2022", value: "2022" }]}
+                      options={years}
                       name="ano"
                       value={carData.ano}
                       onOptionSelect={(option: optionDto) =>
@@ -232,12 +322,15 @@ const CadastroCarro = () => {
                   <div>
                     <Dropdown
                       placeholder={"Modelo"}
-                      options={[{ label: "Civic", value: "1" }, { label: "Uno", value: "2" }, { label: "Kwid", value: "3" }]}
+                      options={carModel}
                       name="modelo"
                       value={carData.modelo}
                       onOptionSelect={(option: optionDto) =>
                         handleCarInputChange({
-                          target: { name: "modelo", value: option.value },
+                          target: {
+                            name: "modelo",
+                            value: option.value,
+                          },
                         } as unknown as React.ChangeEvent<HTMLInputElement>)
                       }
                     />
@@ -285,7 +378,7 @@ const CadastroCarro = () => {
                     <div>
                       <Dropdown
                         placeholder={"Nome da peça"}
-                        options={[{ label: "Motor", value: "1" }, { label: "Pneu", value: "2" }, { label: "Bateria", value: "3" }]}
+                        options={carPart}
                         name="nome"
                         value={form.nome}
                         onOptionSelect={(option: optionDto) =>

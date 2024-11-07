@@ -6,6 +6,8 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { DecodedToken } from "../../dtos/decodedToken";
+import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
 
 const createUserFormSchema = z.object({
   email: z
@@ -19,6 +21,8 @@ const createUserFormSchema = z.object({
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
 
 const Login = () => {
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -32,22 +36,21 @@ const Login = () => {
     if (token) {
       localStorage.removeItem("token");
     }
-  }
-    , []);
+  }, []);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const loginUser = async (data: CreateUserFormData) => {
     try {
-      setIsLoading(true); // Inicia o estado de carregamento
-      const response = await axios.post(`http://localhost:3000/auth/sign_in`, data);
-      console.log("Login bem-sucedido:", response.data);
+      setIsLoading(true);
+      const response = await api.post(`/auth/sign_in`, data);
       localStorage.setItem("token", response.data.accessToken);
       const decoded = jwtDecode<DecodedToken>(response.data.accessToken);
-
-      window.location.href = "/mecanico-search";
+      if(decoded?.role !== "buyer") {
+        throw new Error("Usuário não é um mecânico");
+      }
+      navigate("/mecanico/busca");
       
 
     } catch (error) {
@@ -57,7 +60,7 @@ const Login = () => {
         setErrorMessage("Falha no login");
       }
     } finally {
-      setIsLoading(false); // Finaliza o estado de carregamento
+      setIsLoading(false);
     }
   };
 
@@ -66,21 +69,19 @@ const Login = () => {
     loginUser(data);
   };
 
-
-
   return (
     <div className="flex h-screen flex-col items-center bg-orange-500">
       <div className="mb-12 mt-10">
         <img src="/logoprojeto.png" alt="Logo" className="rounded-full size-24" />
       </div>
-      <div className="flex w-[88%] h-fit shadow-lg rounded-lg overflow-hidden bg-white flex-col justify-center items-center p-10">
+      <div className="flex w-[80%] h-fit shadow-lg rounded-lg overflow-hidden bg-white flex-col justify-center items-center p-10">
         {/*Primeira metade da tela*/}
         <h1 className="text-3xl font-bold mb-3">Entrar</h1>
         <div className="mb-7 flex gap-1">
           <h1 className="text-xs font-boldtext-neutral-500">Não tem uma conta? </h1>
-          <a href="mecanico-cadastro" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
+          <a href="" className="text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md flex flex-col space-y-4">
           <div>
             {/* Campo Email */}
             <Input
@@ -98,7 +99,7 @@ const Login = () => {
           </div>
           <div>
             <Input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               label="Senha"
               register={register("password")}
@@ -114,7 +115,7 @@ const Login = () => {
 
           <button
             type="submit"
-            className="w-full bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition mt-60 mb-2"
+            className="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition mt-60 mb-2"
             disabled={isLoading}
           >
             {isLoading ? "Carregando..." : "Log in"}
