@@ -1,15 +1,53 @@
-import { Stepper, Step, StepLabel } from '@mui/material';
+import { Stepper, Step, StepLabel, StepIconProps, styled } from '@mui/material';
+import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector';
 
-// Etapas do stepper
-const steps = ['Etapa 1', 'Etapa 2', 'Etapa 3'];
+interface StepperProps {
+  step: number;
+}
 
-function StepperComponent( step: number ) {
+function CustomStepIcon(props: StepIconProps) {
+  const { active, completed } = props; 
   return (
-    <div style={{ width: '50%', margin: 'auto' }}>
-      <Stepper activeStep={step}>
-        {steps.map((label, index) => (
+    <div
+      className={`w-6 h-6 rounded-full border-0 ${
+        completed || active ? 'bg-white' : 'bg-white/50'
+      }`}
+    ></div>
+  );
+}
+
+const CustomStepConnector = styled(StepConnector)(() => ({
+  [`&.${stepConnectorClasses.active}`]: {
+    [`& .${stepConnectorClasses.line}`]: {
+      backgroundColor: '#fff',
+    },
+  },
+  [`&.${stepConnectorClasses.completed}`]: {
+    [`& .${stepConnectorClasses.line}`]: {
+      backgroundColor: '#fff',
+    },
+  },
+  [`& .${stepConnectorClasses.line}`]: {
+    height: 5,
+    width: 'calc(100% + 16.4px)',
+    transform: 'translateY(-2px) translateX(-8.2px)',
+    backgroundColor: 'rgb(255 255 255 / 0.5)',
+  },
+}));
+
+function StepperComponent({ step }: StepperProps): JSX.Element {
+  return (
+    <div className="w-full mx-auto bg-orange-500 py-5 rounded-2xl  justify-center ">
+      <Stepper 
+        alternativeLabel
+        activeStep={step} 
+        connector={<CustomStepConnector />}
+      >
+        {[...Array(3)].map((_, index) => (
           <Step key={index}>
-            <StepLabel>{label}</StepLabel>
+            <StepLabel
+              StepIconComponent={CustomStepIcon}
+            />
           </Step>
         ))}
       </Stepper>
