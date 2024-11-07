@@ -6,7 +6,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { DecodedToken } from "../../dtos/decodedToken";
-import {useLocation, useNavigate} from "react-router-dom";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 
@@ -84,7 +84,9 @@ const Login = () => {
         <h1 className="text-3xl font-bold mb-3">Entrar</h1>
         <div className="mb-7 flex gap-1">
           <h1 className="text-xs font-boldtext-neutral-500">Não tem uma conta? </h1>
-          <a href="" className="text-underline text-xs text-blue-400 font-boldtext-neutral-500"> Cadastre-se</a>
+          <Link to="/mecanico-cadastro" className="underline text-xs text-blue-400 font-boldtext-neutral-500">
+            Cadastre-se
+          </Link>
         </div>
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md flex flex-col space-y-4">
           <div>

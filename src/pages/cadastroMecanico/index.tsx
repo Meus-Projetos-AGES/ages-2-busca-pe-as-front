@@ -2,7 +2,8 @@ import { useBuyerRegisterStore } from '../../stores/useBuyerRegisterStore.ts';
 import BuyerRegisterStep1 from '../../components/BuyerRegisterStep1';
 import BuyerRegisterStep2 from '../../components/BuyerRegisterStep2';
 import BuyerRegisterStep3 from '../../components/BuyerRegisterStep3';
-import BackButton from '../../components/BackButton'; // Importa o componente de botão de voltar
+import BackButton from '../../components/BackButton';
+import {useNavigate} from "react-router-dom"; // Importa o componente de botão de voltar
 
 const CadastroMecanico = () => {
   const { stepCadastroComprador, setStepCadastroComprador } = useBuyerRegisterStore();
@@ -20,10 +21,17 @@ const CadastroMecanico = () => {
     }
   };
 
+  const navigate = useNavigate();
+
   const handleBack = () => {
+    if (stepCadastroComprador == 1) {
+      navigate("/mecanico");
+    }
+
     if (stepCadastroComprador > 1) {
       setStepCadastroComprador(stepCadastroComprador - 1);
     }
+
   };
 
   const getTitle = () => {
