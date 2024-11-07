@@ -11,8 +11,7 @@ import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useNavigate } from "react-router-dom";
-import Stepper from "../../components/Stepper";
-import StepperComponent from "../../components/Stepper";
+
 
 const carSchema = z.object({
   marca: z.number().min(1, { message: "Marca é obrigatória" }),
@@ -261,8 +260,6 @@ const CadastroCarro = () => {
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
-
-      <StepperComponent step={1} />
       
       <div className="w-full max-w-7xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg max-h-[75vh] overflow-y-scroll">

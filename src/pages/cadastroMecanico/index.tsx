@@ -3,7 +3,8 @@ import BuyerRegisterStep1 from '../../components/BuyerRegisterStep1';
 import BuyerRegisterStep2 from '../../components/BuyerRegisterStep2';
 import BuyerRegisterStep3 from '../../components/BuyerRegisterStep3';
 import BackButton from '../../components/BackButton';
-import {useNavigate} from "react-router-dom"; // Importa o componente de botão de voltar
+import {useNavigate} from "react-router-dom";
+import StepperComponent from "../../components/Stepper";
 
 const CadastroMecanico = () => {
   const { stepCadastroComprador, setStepCadastroComprador } = useBuyerRegisterStore();
@@ -54,6 +55,9 @@ const CadastroMecanico = () => {
             <BackButton onConfirmBack={handleBack} />
           </div>
           <h1 className="text-[28px] font-bold mt-10 mb-6">{getTitle()}</h1> {/* Adicionada margem superior */}
+          <div className="w-full max-w-sm mb-6">
+          <StepperComponent step={stepCadastroComprador - 1} />
+          </div>
           {renderStep()}
         </div>
       </div>
