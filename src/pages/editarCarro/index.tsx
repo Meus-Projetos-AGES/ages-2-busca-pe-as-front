@@ -70,7 +70,7 @@ const EditarCarro = ({
   //mock parts
   const parts = [
     //editar primeira peça, adicionar outras duas
-    { nome: 1, preco: "100.00", id: "", observacao: "Peça A" },
+    { nome: 1, preco: "100.00", id: "1", observacao: "Peça A" },
     { nome: 2, preco: "200.00", id: "", observacao: "Peça B" },
     { nome: 3, preco: "300.00", id: "", observacao: "Peça C" },
 
@@ -266,7 +266,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
           description: part.observacao,
           price: parseFloat(part.preco),
         };
-        const id = Number(part.id);
+        const id = parseInt(part.id);
 
         const partResponse = await api.put(
           `/part/${id}`,
