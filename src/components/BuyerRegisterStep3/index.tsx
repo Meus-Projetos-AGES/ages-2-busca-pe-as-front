@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useBuyerRegisterStore } from "../../stores/useBuyerRegisterStore.ts";
 import { useState } from "react";
 import axios from "axios";
+import {useNavigate} from "react-router-dom";
 
 const createUserCredentialsSchema = z.object({
     emailPessoal: z
@@ -13,6 +14,7 @@ const createUserCredentialsSchema = z.object({
         .email("Formato de email inválido")
         .toLowerCase(),
     cpf: z.string().length(11, "CPF deve ter 11 dígitos numéricos"),
+    telefone: z.string().min(13, { message: 'Telefone inválido' }),
     usuario: z.string().min(4, "O usuário precisa de pelo menos 4 caracteres"),
     senha: z.string().min(4, "A senha precisa de pelo menos 4 caracteres"),
     confirmarSenha: z.string().min(4, "A confirmação de senha precisa de pelo menos 4 caracteres"),
@@ -31,9 +33,10 @@ const BuyerRegisterStep3 = () => {
 
     // Mapeia os dados para corresponder ao tipo UserCredentialsFormData
     const initialFormData: UserCredentialsFormData = {
-        emailPessoal: cadastroComprador.email || '',
-        cpf: cadastroComprador.document_number || '',
-        usuario: cadastroComprador.user?.username || '',
+        emailPessoal: '',
+        cpf: '',
+        telefone: '',
+        usuario:  '',
         senha: '',
         confirmarSenha: '',
     };
@@ -47,31 +50,53 @@ const BuyerRegisterStep3 = () => {
         defaultValues: initialFormData,
     });
 
+    const navigate = useNavigate();
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [telefone, setTelefone] = useState(cadastroComprador.phone_number || '');
+
+    const handleTelefoneChange = (event: { target: { value: string; }; }) => {
+        const input = event.target.value.replace(/\D/g, ''); // Remove qualquer coisa que não seja número
+        const ddd = input.slice(0, 2);
+        const numero = input.slice(2);
+
+        let formatted = '';
+        if (ddd) formatted += `(${ddd})`;
+        if (numero) formatted += numero.slice(0, 9);
+
+        setTelefone(formatted);
+        setCadastroComprador({ phone_number: formatted });
+    };
+
 
     const onSubmit = async (data: UserCredentialsFormData) => {
         setErrorMessage(null);
-        setCadastroComprador({
+        setIsLoading(true);
+
+        // Mapeia os dados do formulário para o objeto que será enviado
+        const payload = {
+            ...cadastroComprador, // Inclui os dados já existentes
             email: data.emailPessoal,
             document_number: data.cpf,
+            phone_area_code: data.telefone.slice(1, 3),
+            phone_country_code: "+55",
+            phone_number: data.telefone.slice(5),
             user: {
                 username: data.usuario,
                 password: data.senha,
             },
-        });
-        setIsLoading(true);
+        };
 
         try {
-            // Ajuste a URL do endpoint conforme necessário
-            const response = await axios.post('/api/buyers/register', { ...cadastroComprador, ...data });
+            // Envia os dados diretamente
+            await axios.post('/api/buyer', payload);
 
-            if (response.data?.accessToken) {
-                localStorage.setItem("token", response.data.accessToken);
-            }
-
-            alert("Cadastro concluído com sucesso!");
             setCadastroComprador({}); // Limpa os dados da store após o sucesso
+
+            navigate('/mecanico', {
+                state: { createdBuyer: true }
+            });
+
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 setErrorMessage(error.response?.data?.message || "Falha no envio do cadastro");
@@ -82,6 +107,7 @@ const BuyerRegisterStep3 = () => {
             setIsLoading(false);
         }
     };
+
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm flex flex-col space-y-6">
@@ -110,6 +136,24 @@ const BuyerRegisterStep3 = () => {
                     <p className="text-red-500 text-xs mt-1">{errors.cpf.message}</p>
                 )}
             </div>
+
+            <div>
+                <Input
+                    label="Telefone"
+                    name="telefone"
+                    type="tel"
+                    placeholder="Digite o telefone"
+                    value={telefone}
+                    onChange={handleTelefoneChange}
+                    register={register('telefone')}
+                    autoComplete="tel"
+                    borderRadius="rounded-md"
+                />
+                {errors.telefone && (
+                    <p className="text-red-500 text-xs mt-1">{errors.telefone.message}</p>
+                )}
+            </div>
+
             <div>
                 <Input
                     label="Usuário"

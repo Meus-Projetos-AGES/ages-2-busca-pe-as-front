@@ -31,7 +31,7 @@ const CadastroMecanico = () => {
       case 1:
         return "Cadastro Empresa";
       case 2:
-        return "Cadastro Empresa";
+        return "Cadastro Endereço";
       case 3:
         return "Cadastro Pessoal";
       default:

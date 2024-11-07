@@ -5,6 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useBuyerRegisterStore } from "../../stores/useBuyerRegisterStore.ts";
 import { useState } from "react";
 
+
+const cepRegex = /^\d{8}$/;
+
 const createUserAddressSchema = z.object({
     estado: z.string().min(2, { message: "Estado é obrigatório" }),
     cidade: z.string().min(2, { message: "Cidade é obrigatória" }),
@@ -12,7 +15,7 @@ const createUserAddressSchema = z.object({
     rua: z.string().min(2, { message: "Rua é obrigatória" }),
     numero: z.string().min(1, { message: "Número é obrigatório" }),
     complemento: z.string().optional(),
-    cep: z.string().min(8, { message: "CEP deve ter pelo menos 8 dígitos" }),
+    cep: z.string().regex(cepRegex, { message: 'CEP deve ter 8 dígitos numéricos' }),
 });
 
 type AddressFormData = z.infer<typeof createUserAddressSchema>;

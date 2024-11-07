@@ -15,7 +15,7 @@ const createUserFormSchema = z.object({
         .toLowerCase(),
     nomeEmpresa: z.string().min(3, { message: 'Nome muito pequeno' }),
     cnpj: z.string().regex(cnpjRegex, { message: 'CNPJ deve ter 14 dígitos numéricos' }),
-    telefone: z.string().min(13, { message: 'Telefone inválido' }),
+
 });
 
 type CreateUserFormData = z.infer<typeof createUserFormSchema>;
@@ -37,20 +37,7 @@ const BuyerRegisterStep1 = () => {
     });
 
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const [telefone, setTelefone] = useState(cadastroComprador.phone_number || '');
 
-    const handleTelefoneChange = (event: { target: { value: string; }; }) => {
-        const input = event.target.value.replace(/\D/g, ''); // Remove qualquer coisa que não seja número
-        const ddd = input.slice(0, 2);
-        const numero = input.slice(2);
-
-        let formatted = '';
-        if (ddd) formatted += `(${ddd})`;
-        if (numero) formatted += numero.slice(0, 9);
-
-        setTelefone(formatted);
-        setCadastroComprador({ phone_number: formatted });
-    };
 
     const onSubmit = (data: CreateUserFormData) => {
         setErrorMessage(null);
@@ -99,27 +86,22 @@ const BuyerRegisterStep1 = () => {
                     <p className="text-red-500 text-xs mt-1">{errors.cnpj.message}</p>
                 )}
             </div>
-            <div>
-                <Input
-                    label="Telefone"
-                    name="telefone"
-                    type="tel"
-                    placeholder="Digite o telefone"
-                    value={telefone}
-                    onChange={handleTelefoneChange}
-                    register={register('telefone')}
-                    autoComplete="tel"
-                    borderRadius="rounded-md"
-                />
-                {errors.telefone && (
-                    <p className="text-red-500 text-xs mt-1">{errors.telefone.message}</p>
-                )}
-            </div>
+
             <button
                 type="submit"
                 className="w-full bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition mt-60 mb-2"
             >
                 Próximo
+            </button>
+            <button
+                type="button"
+                onClick={event => {
+                    event.preventDefault();
+                    setStepCadastroComprador(2);
+                }}
+                className="w-full bg-blue-600 text-white py-2 px-4 rounded-full hover:bg-blue-400 transition mt-60 mb-2"
+            >
+                Não possuo CNPJ
             </button>
             {errorMessage && <p className="text-red-500 text-sm mt-4">{errorMessage}</p>}
         </form>
