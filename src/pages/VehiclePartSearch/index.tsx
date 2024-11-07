@@ -8,6 +8,8 @@ import { CircularProgress } from "@mui/material";
 
 import api from "../../services/api";
 import CarCardSearch from "../../components/CarCardSearch";
+import { Part } from "../../utils/types/entities";
+import { useBuyerStore } from "../../store";
 
 interface VehiclePartSearchState {
   brandLoading: boolean;
@@ -146,6 +148,10 @@ const VehiclePartSearch: React.FC = () => {
       color: "#a0aec0",
     }),
   };
+  
+  const addPartToCart = useBuyerStore((state) => state.addToCart);
+  
+  const cartItems = useBuyerStore((state) => state.cart);
 
   return (
     <div className="flex flex-col items-center h-full bg-orange-500">
@@ -265,10 +271,11 @@ const VehiclePartSearch: React.FC = () => {
                     <CarCardSearch
                       index={index}
                       key={index}
+                      alreadyInCart={cartItems.some((item) => item.id === part.id)}
                       model={part.car.model.enumerator}
                       name={part.part_type.enumerator}
                       onClick={() =>
-                        console.log("Adicionado ao carrinho: ", part)
+                        addPartToCart(part)
                       }
                       price={part.price}
                       year={part.car.release_year}

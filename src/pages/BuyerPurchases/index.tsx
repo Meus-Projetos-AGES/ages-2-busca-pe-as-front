@@ -8,6 +8,7 @@ import { jwtDecode } from "jwt-decode";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import PurchaseCard from "../../components/PurchaseCard";
+import { Purchase } from "../../utils/types/entities";
 
 const defaultState = {
   purchases: [] as Purchase[],

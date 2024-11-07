@@ -24,7 +24,8 @@ interface Order {
   item: string;
   price: number;
   date: string;
-  status: "Em estoque" | "Enviado" | "Indisponível";
+  status: number;
+  buyer: string;
 }
 
 function useQuery() {
@@ -33,68 +34,91 @@ function useQuery() {
 
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [purchases, setPurchases] = useState<Order[]>([]);
   const query = useQuery();
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const token = localStorage.getItem("token");
+  if (!token) {
+    throw new Error("No token found");
+  }
+
+  let sellerId = "";
+  const queryParam = query.get("seller");
+
+  if (queryParam) {
+    sellerId = queryParam;
+  } else {
+    const decoded = jwtDecode<DecodedToken>(token);
+    sellerId = decoded.id;
+  }
+
+  const getStock = async () => {
+    try {
+      const response = await api.get(`/seller/${sellerId}/cars`);
+
+      const adjustedData = response.data.map((car: any) => ({
+        id: car.id,
+        carName: `${car.model.brand.enumerator} ${car.model.enumerator}`,
+        costs: car.cost,
+        currentReturn: car.currentReturn,
+        purchaseDate: new Date(car.purchase_date).toLocaleDateString("pt-BR"),
+        registeredParts: car.parts.length,
+        expectedReturn: car.expectedReturn,
+        soldParts: car.soldParts,
+      }));
+
+      setStock(adjustedData);
+    } catch (error) {
+      console.error("Error fetching stock data:", error);
+    }
+  };
+  
+  const getPurchases = async () => {
+    try {
+      const response = await api.get(`/seller/${sellerId}/purchases`);
+      
+      console.log(response.data);
+
+      const adjustedOrders = response.data.map((order: any) => ({
+        id: order.part.id,
+        item: `${order.part.part_type.enumerator} (${order.part.car.model.brand.enumerator} ${order.part.car.model.enumerator})`,
+        price: order.part.price,
+        date: new Date(order.purchase.created_at).toLocaleDateString("pt-BR"),
+        status: order.part.part_status.id,
+        buyer: order.purchase.buyer.company_name,
+      }));
+
+      setPurchases(adjustedOrders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+    }
+  };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      throw new Error("No token found");
-    }
-
-    let sellerId;
-    const queryParam = query.get("seller");
-
-    if (queryParam) {
-      sellerId = queryParam;
-    } else {
-      const decoded = jwtDecode<DecodedToken>(token);
-      sellerId = decoded.id;
-    }
-
-    const getStock = async () => {
-      try {
-        const response = await api.get(`/seller/${sellerId}/cars`);
-
-        const adjustedData = response.data.map((car: any) => ({
-          id: car.id,
-          carName: `${car.model.brand.enumerator} ${car.model.enumerator}`,
-          costs: car.cost,
-          currentReturn: car.currentReturn,
-          purchaseDate: new Date(car.purchase_date).toLocaleDateString("pt-BR"),
-          registeredParts: car.parts.length,
-          expectedReturn: car.expectedReturn,
-          soldParts: car.soldParts,
-        }));
-
-        setStock(adjustedData);
-      } catch (error) {
-        console.error("Error fetching stock data:", error);
-      }
-    };
-
-    const getOrders = async () => {
-      try {
-        const response = await api.get(`/seller/${sellerId}/purchases`);
-
-        const adjustedOrders = response.data.map((order: any) => ({
-          id: order.id,
-          item: order.item.name,
-          price: order.price,
-          date: new Date(order.date).toLocaleDateString("pt-BR"),
-          status: order.status,
-        }));
-
-        setOrders(adjustedOrders);
-      } catch (error) {
-        console.error("Error fetching orders:", error);
-      }
-    };
-
     getStock();
-    getOrders();
+    getPurchases();
   }, []);
+  
+  const handleConfirm = async (orderId: string) => {
+    
+    try {
+      // Aqui você pode fazer a requisição para a API para confirmar a venda
+      setIsLoading(true);
+      const response = await api.put(`/purchase/${orderId}/update_purchase`);
+      setIsLoading(false);
+      
+      console.log("Venda confirmada com sucesso:", response.data);
+      getPurchases();
+            
+    } catch (error) {
+      console.error("Ocorreu um erro ao tentar confirmar a venda:",
+        error
+      );
+    }
+    
+  };
 
   return (
     <div className="bg-orange-100 min-h-screen">
@@ -113,9 +137,7 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
-      <div className="px-6">
-        <ContainerPedidos orders={orders} />
-      </div>
+      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} />
       <ContainerEstoque>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">

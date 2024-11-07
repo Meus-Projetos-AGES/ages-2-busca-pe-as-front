@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import CardDetalhePagamento from '../../components/CardDetalhePagamento';
-import Button from '../../components/Button';
-import CartItem from '../../components/ItemCarrinho';
+import React from "react";
+import CardDetalhePagamento from "../../components/CardDetalhePagamento";
+import Button from "../../components/Button";
+import CartItem from "../../components/ItemCarrinho";
+import { useBuyerStore } from "../../store";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import api from "../../services/api";
 
 interface CartItem {
   id: number;
@@ -12,32 +15,37 @@ interface CartItem {
 }
 
 const Carrinho: React.FC = () => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    { id: 1, name: 'Porta D. E. (Ford Fiesta 2011)', price: 540.00, quantity: 2, deliveryDate: '22/01/2025' },
-    { id: 2, name: 'Porta D. E. (Ford Fiesta 2011)', price: 540.00, quantity: 2, deliveryDate: '22/01/2025' },
-    { id: 3, name: 'Porta D. E. (Ford Fiesta 2011)', price: 540.00, quantity: 2, deliveryDate: '22/01/2025' },
-    { id: 4, name: 'Porta D. E. (Ford Fiesta 2011)', price: 540.00, quantity: 2, deliveryDate: '22/01/2025' },
-    { id: 5, name: 'Porta D. E. (Ford Fiesta 2011)', price: 540.00, quantity: 2, deliveryDate: '22/01/2025' },
-  ]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const cartItems = useBuyerStore((state) => state.cart);
 
-  const totalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
-  const totalPrice = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-  const deliveryFee = 15.65;
+  const totalItems = cartItems.length;
+  const totalPrice = cartItems.reduce((total, item) => total + item.price, 0);
+  const deliveryFee = 0;
 
-  const handleIncrement = (id: number) => {
-    setCartItems(prevItems =>
-      prevItems.map(item =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-      )
-    );
-  };
+  const removePart = useBuyerStore((state) => state.removeFromCart);
 
-  const handleDecrement = (id: number) => {
-    setCartItems(prevItems =>
-      prevItems.map(item =>
-        item.id === id && item.quantity > 0 ? { ...item, quantity: item.quantity - 1 } : item
-      )
-    );
+  const today = new Date();
+  today.setDate(today.getDate() + 4);
+  const deliveryMock = today.toLocaleDateString("en-GB");
+
+  const handleRealizarPedido = async () => {
+    const postBody = {
+      purchase_status_id: 0,
+      description: "",
+      partIds: cartItems.map((item) => {
+        return {
+          id: item.id,
+        };
+      }),
+    };
+
+    try {
+      setIsLoading(true); // Inicia o estado de carregamento
+      const response = await api.post(`/purchase`, postBody);
+      setIsLoading(false); // Finaliza o estado de carreg
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -53,43 +61,43 @@ const Carrinho: React.FC = () => {
         <h2 className="text-2xl font-normal text-center text-white mb-6">
           Itens no Carrinho ({totalItems})
         </h2>
-        <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-y-auto">
-
-          {/* Cart Items */}
-          
-            {cartItems.map(item => (
-              <CartItem
-                name={item.name}
-                deliveryDate={item.deliveryDate}
-                quantity={item.quantity}
-                price={item.price}
-                onIncrease={() => handleIncrement(item.id)}
-                onDecrease={() => handleDecrement(item.id)}
-              />
-            ))}
-          
-
-          {/* Payment Details */}
-          <div className="p-4 flex justify-center">
-            <CardDetalhePagamento
-              total={'R$' + totalPrice.toFixed(2)}
-              desconto='R$0'
-              taxaEntrega={'R$' + deliveryFee.toFixed(2)}
-              valorTotal={'R$' + (totalPrice + deliveryFee).toFixed(2)}
-              numItens={totalItems}
+        <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-6 flex flex-col flex-grow overflow-y-auto no-scrollbar">
+          {cartItems.map((item) => (
+            <CartItem
+              name={`${item.part_type.enumerator} (${item.car.model.enumerator})`}
+              price={item.price}
+              removeItem={() => removePart(item)}
+              key={item.id}
+              deliveryDate={deliveryMock}
             />
-          </div>
+          ))}
 
-          {/* Place Order Button */}
-
-          <Button className="bg-orange-400 text-white font-bold py-4 rounded-full w-full">
-            Realizar pedido
-          </Button>
-
+          {totalItems === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full text-center text-gray-500">
+              <ShoppingCartIcon style={{ fontSize: 48 }} />
+              <span>Adicione itens ao carrinho</span>
+            </div>
+          ) : (
+            <div className="flex flex-col mb-4">
+              <CardDetalhePagamento
+                total={"R$" + totalPrice.toFixed(2)}
+                taxaEntrega="Grátis"
+                valorTotal={"R$" + (totalPrice + deliveryFee).toFixed(2)}
+                numItens={totalItems}
+              />
+              <Button
+                onClick={handleRealizarPedido}
+                className={`bg-orange-400 text-white font-bold mt-4 py-4 rounded-full w-full ${
+                  isLoading ? "opacity-70" : ""
+                }`}
+              >
+                {isLoading ? "Finalizando pedido..." : "Realizar Pedido"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
-
   );
 };
 
