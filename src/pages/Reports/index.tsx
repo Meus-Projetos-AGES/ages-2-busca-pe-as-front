@@ -8,6 +8,7 @@ import {
   formatStringIsoDateYYYMMDD,
   formatStringIsoDateYYYY,
 } from "../../utils/handlers/date";
+import { Car } from "../../utils/types/entities";
 
 const defaultState = {
   purchaseCars: [] as Car[],

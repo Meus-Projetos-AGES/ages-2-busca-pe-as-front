@@ -41,7 +41,7 @@ const Carrinho: React.FC = () => {
 
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      const response = await api.post(`/purchase`, postBody);
+      await api.post(`/purchase`, postBody);
       setIsLoading(false); // Finaliza o estado de carreg
     } catch (error) {
       console.error(error);
