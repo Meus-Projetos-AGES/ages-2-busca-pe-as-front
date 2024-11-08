@@ -63,7 +63,7 @@ const AppRoutes = () => {
           }
         />
 
-        <Route path="/tabelinha" element={<TabelaCarro />} />
+        <Route path="/estoque/:car_id" element={<TabelaCarro />} />
 
         <Route
           path="/cadastro-carro"

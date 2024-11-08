@@ -1,31 +1,84 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Componentetabela from '../../components/CarPartsTable';
 import BackButton from '../../components/BackButton';
+import { jwtDecode } from 'jwt-decode';
+import { DecodedToken } from '../../dtos/decodedToken';
+import api from '../../services/api';
+import { useEffect, useState } from 'react';
+
+interface Part {
+  id: string;
+  name: string;
+  status: string;
+  price: string;
+  date: string;
+}
+
+interface CarData {
+  carName: string;
+  carYear: string;
+  purchaseDate: string;
+  cost: string;
+  expectedReturn: string;
+  currentReturn: string;
+  parts: Part[];
+}
 
 const TabelaCarro = () => {
   const navigate = useNavigate();
+  const { car_id } = useParams();
+  const [carData, setCarData] = useState<CarData | null>(null);
 
   const handleBackClick = () => {
     navigate(-1);
   };
 
-  const parts = [
-    { id: 'EL-00456', name: 'Engine Toyota 2JZ', status: 'Vendido', price: '500.00', date: '20/11/2024' },
-    { id: 'EL-00455', name: 'Painel Toyota Supra', status: 'Em Estoque', price: '200.00', date: '21/10/2024' },
-    { id: 'EL-00454', name: 'Farol Supra 1999', status: 'Em Estoque', price: '100.00', date: '22/09/2024' },
-    { id: 'EL-00453', name: 'Capo Supra', status: 'Vendido', price: '160.00', date: '23/08/2024' },
-    { id: 'EL-00452', name: 'Porta Supra 1999', status: 'Vendido', price: '130.00', date: '24/07/2024' },
-  ];
+  const handleFetchParts = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        throw new Error("No token found");
+      }
+      const decoded = jwtDecode<DecodedToken>(token);
 
-  const propsTabela = {
-    parts: parts,
-    carName: "Toyota Supra GT",
-    carYear: "1999",
-    purchaseDate: "6 de Agosto de 2024",
-    cost: "2.000,00",
-    expectedReturn: "3.686,00",
-    currentReturn: "-1.086,00",
+      const response = await api.get(`seller/${decoded.id}/car/${car_id}/parts`);
+      const data = response.data;
+
+      // Log para verificar a estrutura da resposta
+      console.log(data);
+
+      // Verificação da estrutura básica de `data`
+      if (!data || !data.model || !data.parts) {
+        throw new Error("Estrutura de dados inesperada na resposta da API");
+      }
+
+      // Mapeando os dados para o formato esperado
+      const formattedData: CarData = {
+        carName: `${data.model.brand ? data.model.brand.enumerator : "Marca Desconhecida"} ${data.model.enumerator}`,
+        carYear: new Date(data.release_year).getFullYear().toString(),
+        purchaseDate: new Date(data.purchase_date).toLocaleDateString("pt-BR"),
+        cost: Number(data.cost).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }),
+        expectedReturn: data.expectedReturn ? Number(data.expectedReturn).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }) : "N/A",
+        currentReturn: data.currentReturn ? Number(data.currentReturn).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }) : "N/A",
+        parts: data.parts.map((part: any) => ({
+          id: part.id,
+          name: `${part.part_type?.enumerator ?? "Tipo Desconhecido"} (${data.model.brand ? data.model.brand.enumerator : "Marca Desconhecida"} ${data.model.enumerator})`,
+          status: part.part_status?.enumerator ?? "Status Desconhecido",
+          price: Number(part.price).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }),
+          date: new Date(part.created_at).toLocaleDateString("pt-BR"),
+        }))
+      };
+      
+
+      setCarData(formattedData);
+    } catch (error) {
+      console.error("Error fetching purchases: ", error);
+    }
   };
+
+  useEffect(() => {
+    handleFetchParts();
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col items-center bg-[#FFF4EA] px-4 py-6">
@@ -37,7 +90,11 @@ const TabelaCarro = () => {
         <img src="/logo.svg" alt="Logo" className="w-16 h-auto" />
       </div>
 
-      <Componentetabela {...propsTabela} />
+      {carData ? (
+        <Componentetabela {...carData} />
+      ) : (
+        <p>Carregando dados do carro...</p>
+      )}
     </div>
   );
 };
