@@ -95,6 +95,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
   const [carPart, setCarPart] = useState<optionDto[] | []>([]);
   const [carModel, setCarModel] = useState<optionDto[] | []>([]);
+  const [deletedPieces, setDeletedPiece] = useState<number[] | []>([]);
 
   useEffect(() => {
     const fetchBrands = async () => {
@@ -171,7 +172,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   }, [carBrandSelected]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: 0, preco: "", id: "", observacao: "" }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -188,7 +189,10 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   const handleDeletePiece = (index: number) => {
     if (pieceForms.length <= 1) return;
     const newPieces = [...pieceForms];
-    newPieces.splice(index, 1);
+    const deletedPiece = newPieces.splice(index, 1);
+    if(deletedPiece[0].id){
+      setDeletedPiece([...deletedPieces, parseInt(deletedPiece[0].id)]);
+    }
     setPieceForms(newPieces);
   };
 
@@ -296,6 +300,18 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
         if (partResponse.status < 200 || partResponse.status >= 300) {
           console.log("Error adding new parts");
           throw new Error(`Failed to add part data: ${partResponse.statusText}`);
+        }
+      }
+
+      // Delete parts
+      for (const partId of deletedPieces) {
+        const partResponse = await api.put(
+          `/part/${partId}/delete`
+        );
+
+        if (partResponse.status < 200 || partResponse.status >= 300) {
+          console.log("Error deleting parts");
+          throw new Error(`Failed to delete part data: ${partResponse.statusText}`);
         }
       }
 
