@@ -8,6 +8,7 @@ interface ProductCardProps {
   model: string;
   year: string;
   onClick: () => void;
+  alreadyInCart: boolean;
 }
 
 const CarCardSearch: React.FC<ProductCardProps> = ({
@@ -17,9 +18,14 @@ const CarCardSearch: React.FC<ProductCardProps> = ({
   model,
   year,
   onClick,
+  alreadyInCart,
 }) => {
   return (
-    <div className={`w-full border rounded-lg p-4 shadow-sm w-full ${index !== 0 ? 'mt-4' : ''}`}>
+    <div
+      className={`w-full border rounded-lg p-4 shadow-sm ${
+        index !== 0 ? "mt-4" : ""
+      }`}
+    >
       <div className="flex justify-between mb-2">
         <h3 className="font-semibold">{name}</h3>
         <span className="font-semibold text-gray-600">R$ {price}</span>
@@ -33,11 +39,14 @@ const CarCardSearch: React.FC<ProductCardProps> = ({
         <span>{formatStringIsoDateYYYY(year)}</span>
       </div>
       <button
-        className="mt-4 bg-[#FF8E29] text-white w-full py-2 rounded-lg flex justify-center items-center hover:bg-[#c0610e] transition"
-        onClick={onClick}
+        className={`mt-4 bg-[#FF8E29] text-white w-full py-2 rounded-lg flex justify-center items-center transition ${alreadyInCart ? "opacity-70" : "opacity-100"}`}
+        onClick={() => {
+          if (!alreadyInCart) {
+            onClick();
+          }
+        }}
       >
-        Adicionar ao carrinho
-        <span className="ml-2">+</span>
+        {alreadyInCart ? "Adicionado ao carrinho" : "Adicionar ao carrinho +"}
       </button>
     </div>
   );
