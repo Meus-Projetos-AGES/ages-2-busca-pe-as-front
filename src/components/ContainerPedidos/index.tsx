@@ -25,7 +25,7 @@ const ContainerPedidos: React.FC<ContainerPedidosProps> = ({
       case 1:
         return "Em estoque";
       case 2:
-        return "Enviado";
+        return "Pronto para entrega";
       case 3:
         return "Entregue";
       default:

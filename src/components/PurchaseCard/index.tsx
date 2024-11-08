@@ -48,7 +48,7 @@ const PurchaseCard: React.FC<PurchaseCardProps> = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'available':
-        return 'bg-green-100 text-green-800';
+        return 'bg-yellow-100 text-yellow-800';
       case 'ordered':
         return 'bg-yellow-100 text-yellow-800';
       case 'sold':
@@ -60,7 +60,7 @@ const PurchaseCard: React.FC<PurchaseCardProps> = ({
 
   const formatStatus = (status: string) => {
     const statusMap: { [key: string]: string } = {
-      'available': 'Disponível',
+      'available': 'Encomendada',
       'ordered': 'Encomendada',
       'sold': 'Entregue',
     };
