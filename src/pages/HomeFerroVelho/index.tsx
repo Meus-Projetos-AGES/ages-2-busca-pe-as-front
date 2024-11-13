@@ -39,25 +39,28 @@ const Home: React.FC = () => {
           <ButtonHome
             isFluid={true}
             onClick={() => navigate("/cadastro-carro")}
-            icon="carro.svg"
+            icon="carro.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Cadastrar Veículo</span>
+            <span className="text-center font-semibold text-lg mb-0">Cadastrar Veículo</span>
           </ButtonHome>
 
           <ButtonHome
             isFluid={true}
             onClick={() => navigate("/estoque")}
-            icon="estoque.svg"
+            icon="estoque.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Ver Estoque</span>
+            <span className="text-center font-semibold text-lg mb-1">Estoque</span>
           </ButtonHome>
 
           <ButtonHome
             isFluid={true}
             onClick={() => navigate("/relatorios")}
-            icon="stonks.svg"
+            icon="vendas.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Rendimentos</span>
+            <span className="text-center font-semibold text-lg mb-1">Rendimentos</span>
           </ButtonHome>
         </div>
       </div>
