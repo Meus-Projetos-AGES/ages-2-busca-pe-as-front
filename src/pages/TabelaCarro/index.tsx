@@ -4,19 +4,16 @@ import CarPartsTable from '../../components/CarPartsTable';
 import BackButton from '../../components/BackButton';
 import api from '../../services/api';
 
-// Importação do jwt-decode usando require
-const jwt_decode = require('jwt-decode');
-
 interface DecodedToken {
   id: string;
-  // Outros campos do token, se houver
+  // Outros campos, se houver
 }
 
 interface CarPart {
   id: string;
   name: string;
   status: string;
-  price: number;
+  price: number; // O preço é um número
   date: string;
 }
 
@@ -25,9 +22,26 @@ interface CarPartsTableProps {
   carName: string;
   carYear: string;
   purchaseDate: string;
-  cost: number;
-  expectedReturn: number;
-  currentReturn: number;
+  cost: number; // O custo é um número
+  expectedReturn: number; // Lucro esperado como número
+  currentReturn: number; // Balanço atual como número
+  totalPartsValue: number; // Valor total das peças
+}
+
+// Função para decodificar o token JWT
+function parseJwt(token: string): any {
+  const base64Url = token.split('.')[1];
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  const jsonPayload = decodeURIComponent(
+    atob(base64)
+      .split('')
+      .map((c) => {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      })
+      .join('')
+  );
+
+  return JSON.parse(jsonPayload);
 }
 
 const TabelaCarro: React.FC = () => {
@@ -46,23 +60,33 @@ const TabelaCarro: React.FC = () => {
         throw new Error('No token found');
       }
 
-      // Usando jwt_decode importado via require
-      const decoded: DecodedToken = jwt_decode(token);
+      const decoded: DecodedToken = parseJwt(token);
+      const userId = decoded.id;
 
-      const response = await api.get(`seller/${decoded.id}/car/${car_id}/parts`);
+      const response = await api.get(`seller/${userId}/car/${car_id}/parts`);
       const data = response.data;
 
       // Converter o custo do carro para reais
-      const cost = data.cost / 100;
+      const cost = data.cost ;
 
-      // Mapear as peças, convertendo os preços para reais
-      const parts: CarPart[] = data.parts.map((part: any) => ({
-        id: part.id.toString(),
-        name: `${part.part_type.enumerator} (${data.model.brand.enumerator} ${data.model.enumerator})`,
-        status: part.part_status.enumerator,
-        price: part.price / 100,
-        date: new Date(part.updated_at).toLocaleDateString('pt-BR'),
-      }));
+      // Mapear as peças, convertendo os preços para reais e ajustando os status
+      const parts: CarPart[] = data.parts.map((part: any) => {
+        // Converter o status
+        let status = part.part_status.enumerator;
+        if (status === 'available' || status === 'Disponível') {
+          status = 'Em estoque';
+        } else if (status === 'sold' || status === 'Vendido') {
+          status = 'Vendida';
+        }
+
+        return {
+          id: part.id.toString(),
+          name: `${part.part_type.enumerator} (${data.model.brand.enumerator} ${data.model.enumerator})`,
+          status: status,
+          price: part.price / 100, // Converter para reais
+          date: new Date(part.updated_at).toLocaleDateString('pt-BR'),
+        };
+      });
 
       // Calcular o total dos preços das peças
       const totalPartsPrice = parts.reduce(
@@ -73,9 +97,7 @@ const TabelaCarro: React.FC = () => {
       // Calcular o total dos preços das peças vendidas
       const soldPartsTotal = parts.reduce(
         (acc: number, part: CarPart) =>
-          part.status === 'sold' || part.status === 'Vendido'
-            ? acc + part.price
-            : acc,
+          part.status === 'Vendida' ? acc + part.price : acc,
         0
       );
 
@@ -85,6 +107,9 @@ const TabelaCarro: React.FC = () => {
       // Calcular o balanço atual (total das peças vendidas - custo do carro)
       const currentReturn = soldPartsTotal - cost;
 
+      // Valor total das peças
+      const totalPartsValue = totalPartsPrice;
+
       // Criar o objeto carData com os valores calculados
       const carData: CarPartsTableProps = {
         carName: `${data.model.brand.enumerator} ${data.model.enumerator}`,
@@ -93,6 +118,7 @@ const TabelaCarro: React.FC = () => {
         cost: cost,
         expectedReturn: expectedReturn,
         currentReturn: currentReturn,
+        totalPartsValue: totalPartsValue,
         parts: parts,
       };
 
@@ -124,6 +150,7 @@ const TabelaCarro: React.FC = () => {
           cost={carData.cost}
           expectedReturn={carData.expectedReturn}
           currentReturn={carData.currentReturn}
+          totalPartsValue={carData.totalPartsValue}
           parts={carData.parts}
         />
       ) : (

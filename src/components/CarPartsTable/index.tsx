@@ -36,17 +36,6 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
     (part) => part.status === 'sold' || part.status === 'Vendido'
   ).length;
 
-  // Soma dos preços das peças vendidas
-  const soldPartsTotal = parts.reduce((total, part) => {
-    if (part.status === 'sold' || part.status === 'Vendido') {
-      return total + part.price;
-    }
-    return total;
-  }, 0);
-
-  // Balanço atual calculado
-  const currentReturnNumber = soldPartsTotal - cost;
-
   // Função para formatar valores monetários
   const formatCurrency = (value: number): string => {
     return value.toLocaleString('pt-BR', {
@@ -57,7 +46,8 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
 
   // Valores formatados para exibição
   const expectedReturnFormatted = formatCurrency(expectedReturn);
-  const currentReturnFormatted = formatCurrency(currentReturnNumber);
+  const currentReturnFormatted = formatCurrency(currentReturn);
+  const costFormatted = formatCurrency(cost);
 
   return (
     <div className="bg-white p-4 rounded-lg shadow-md mx-auto w-[75rem] h-[40rem]">
@@ -156,7 +146,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
         <div className="flex items-start">
           <div className="flex items-center">
             <p className="text-lg text-gray-800">
-              Custo: <strong>{formatCurrency(cost)}</strong>
+              Custo: <strong>{costFormatted}</strong>
             </p>
           </div>
           <div className="border-l border-gray-300 mx-6 self-stretch"></div>
@@ -168,7 +158,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
               Balanço atual:{' '}
               <strong
                 className={`${
-                  currentReturnNumber >= 0 ? 'text-green-500' : 'text-red-500'
+                  currentReturn >= 0 ? 'text-green-500' : 'text-red-500'
                 }`}
               >
                 {currentReturnFormatted}
