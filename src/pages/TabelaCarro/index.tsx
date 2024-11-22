@@ -6,7 +6,7 @@ import { DecodedToken } from '../../dtos/decodedToken';
 import api from '../../services/api';
 import { useEffect, useState } from 'react';
 
-interface Part {
+interface CarPart {
   id: string;
   name: string;
   status: string;
@@ -14,20 +14,20 @@ interface Part {
   date: string;
 }
 
-interface CarData {
+interface CarPartsTableProps {
   carName: string;
   carYear: string;
   purchaseDate: string;
   cost: string;
   expectedReturn: string;
   currentReturn: string;
-  parts: Part[];
+  parts: CarPart[];
 }
 
 const TabelaCarro = () => {
   const navigate = useNavigate();
   const { car_id } = useParams();
-  const [carData, setCarData] = useState<CarData | null>(null);
+  const [carData, setCarData] = useState<CarPartsTableProps | null>(null);
 
   const handleBackClick = () => {
     navigate(-1);
@@ -40,37 +40,31 @@ const TabelaCarro = () => {
         throw new Error("No token found");
       }
       const decoded = jwtDecode<DecodedToken>(token);
-
       const response = await api.get(`seller/${decoded.id}/car/${car_id}/parts`);
       const data = response.data;
 
-      // Log para verificar a estrutura da resposta
-      console.log(data);
-
-      // Verificação da estrutura básica de `data`
-      if (!data || !data.model || !data.parts) {
-        throw new Error("Estrutura de dados inesperada na resposta da API");
-      }
-
-      // Mapeando os dados para o formato esperado
-      const formattedData: CarData = {
-        carName: `${data.model.brand ? data.model.brand.enumerator : "Marca Desconhecida"} ${data.model.enumerator}`,
+      const carData: CarPartsTableProps = {
+        carName: `${data.model.brand.enumerator} ${data.model.enumerator}`,
         carYear: new Date(data.release_year).getFullYear().toString(),
         purchaseDate: new Date(data.purchase_date).toLocaleDateString("pt-BR"),
-        cost: Number(data.cost).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }),
-        expectedReturn: data.expectedReturn ? Number(data.expectedReturn).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }) : "N/A",
-        currentReturn: data.currentReturn ? Number(data.currentReturn).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }) : "N/A",
+        cost: (data.cost / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+        expectedReturn: ('0'),
+        currentReturn: (data.parts.reduce((acc: number, part: { price: number; part_status: { enumerator: string } }) => 
+          part.part_status.enumerator === 'sold' ? acc + part.price : acc, 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
         parts: data.parts.map((part: any) => ({
-          id: part.id,
-          name: `${part.part_type?.enumerator ?? "Tipo Desconhecido"} (${data.model.brand ? data.model.brand.enumerator : "Marca Desconhecida"} ${data.model.enumerator})`,
-          status: part.part_status?.enumerator ?? "Status Desconhecido",
-          price: Number(part.price).toLocaleString("pt-BR", { style: 'currency', currency: 'BRL' }),
-          date: new Date(part.created_at).toLocaleDateString("pt-BR"),
-        }))
+          id: part.id.toString(),
+          name: `${part.part_type.enumerator} (${data.model.brand.enumerator} ${data.model.enumerator})`,
+          status: part.part_status.enumerator,
+          price: (part.price ),
+          date: new Date(part.updated_at).toLocaleDateString("pt-BR"),
+        })),
       };
+
+      console.log((data.parts.reduce((acc: number, part: { price: number; part_status: { enumerator: string } }) => 
+        part.part_status.enumerator === 'sold' ? acc + part.price : acc, 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
       
 
-      setCarData(formattedData);
+      setCarData(carData);
     } catch (error) {
       console.error("Error fetching purchases: ", error);
     }
@@ -91,9 +85,17 @@ const TabelaCarro = () => {
       </div>
 
       {carData ? (
-        <Componentetabela {...carData} />
+        <Componentetabela
+          carName={carData.carName}
+          carYear={carData.carYear}
+          purchaseDate={carData.purchaseDate}
+          cost={carData.cost}
+          expectedReturn={'0'}
+          currentReturn={carData.currentReturn}
+          parts={carData.parts}
+        />
       ) : (
-        <p>Carregando dados do carro...</p>
+        <p>Carregando dados...</p>
       )}
     </div>
   );
