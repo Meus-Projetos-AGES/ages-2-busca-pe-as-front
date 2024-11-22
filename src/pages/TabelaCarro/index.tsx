@@ -1,16 +1,22 @@
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Componentetabela from '../../components/CarPartsTable';
+import CarPartsTable from '../../components/CarPartsTable';
 import BackButton from '../../components/BackButton';
-import { jwtDecode } from 'jwt-decode';
-import { DecodedToken } from '../../dtos/decodedToken';
 import api from '../../services/api';
-import { useEffect, useState } from 'react';
+
+// Importação do jwt-decode usando require
+const jwt_decode = require('jwt-decode');
+
+interface DecodedToken {
+  id: string;
+  // Outros campos do token, se houver
+}
 
 interface CarPart {
   id: string;
   name: string;
   status: string;
-  price: number; // O preço é um número
+  price: number;
   date: string;
 }
 
@@ -19,14 +25,14 @@ interface CarPartsTableProps {
   carName: string;
   carYear: string;
   purchaseDate: string;
-  cost: number; // O custo é um número
-  expectedReturn: number; // Lucro esperado como número
-  currentReturn: number; // Balanço atual como número
+  cost: number;
+  expectedReturn: number;
+  currentReturn: number;
 }
 
-const TabelaCarro = () => {
+const TabelaCarro: React.FC = () => {
   const navigate = useNavigate();
-  const { car_id } = useParams();
+  const { car_id } = useParams<{ car_id: string }>();
   const [carData, setCarData] = useState<CarPartsTableProps | null>(null);
 
   const handleBackClick = () => {
@@ -35,11 +41,14 @@ const TabelaCarro = () => {
 
   const handleFetchParts = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem('token');
       if (!token) {
-        throw new Error("No token found");
+        throw new Error('No token found');
       }
-      const decoded = jwtDecode<DecodedToken>(token);
+
+      // Usando jwt_decode importado via require
+      const decoded: DecodedToken = jwt_decode(token);
+
       const response = await api.get(`seller/${decoded.id}/car/${car_id}/parts`);
       const data = response.data;
 
@@ -51,17 +60,22 @@ const TabelaCarro = () => {
         id: part.id.toString(),
         name: `${part.part_type.enumerator} (${data.model.brand.enumerator} ${data.model.enumerator})`,
         status: part.part_status.enumerator,
-        price: part.price / 100, // Converter para reais
+        price: part.price / 100,
         date: new Date(part.updated_at).toLocaleDateString('pt-BR'),
       }));
 
       // Calcular o total dos preços das peças
-      const totalPartsPrice = parts.reduce((acc: number, part: CarPart) => acc + part.price, 0);
+      const totalPartsPrice = parts.reduce(
+        (acc: number, part: CarPart) => acc + part.price,
+        0
+      );
 
       // Calcular o total dos preços das peças vendidas
       const soldPartsTotal = parts.reduce(
         (acc: number, part: CarPart) =>
-          part.status === 'sold' || part.status === 'Vendido' ? acc + part.price : acc,
+          part.status === 'sold' || part.status === 'Vendido'
+            ? acc + part.price
+            : acc,
         0
       );
 
@@ -82,13 +96,9 @@ const TabelaCarro = () => {
         parts: parts,
       };
 
-      // Verificar os valores calculados no console (opcional)
-      console.log('Lucro esperado:', expectedReturn);
-      console.log('Balanço atual:', currentReturn);
-
       setCarData(carData);
     } catch (error) {
-      console.error("Error fetching purchases: ", error);
+      console.error('Error fetching purchases: ', error);
     }
   };
 
@@ -107,7 +117,7 @@ const TabelaCarro = () => {
       </div>
 
       {carData ? (
-        <Componentetabela
+        <CarPartsTable
           carName={carData.carName}
           carYear={carData.carYear}
           purchaseDate={carData.purchaseDate}
