@@ -16,6 +16,7 @@ import VehiclePartSearch from "../pages/VehiclePartSearch";
 import BuyerPurchases from "../pages/BuyerPurchases";
 import Reports from "../pages/Reports";
 import Carrinho from "../pages/Carrinho";
+import TickPlacementBars from "../pages/Graficos"
 
 const AppRoutes = () => {
   return (
@@ -25,6 +26,7 @@ const AppRoutes = () => {
         <Route path="/mecanico-cadastro" element={<CadastroMecanico />} />
         <Route path="/mecanico" element={<LoginMecanico />} />
         <Route path="/" element={<Login />} />
+        <Route path="/grafico" element={<TickPlacementBars />} />
 
         <Route element={<LayoutMecanico />}>
           <Route
