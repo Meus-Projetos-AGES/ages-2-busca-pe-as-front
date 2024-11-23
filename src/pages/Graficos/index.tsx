@@ -1,173 +1,129 @@
-import * as React from 'react';
-import Stack from '@mui/material/Stack';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
-import RadioGroup from '@mui/material/RadioGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Radio from '@mui/material/Radio';
-import TextField from '@mui/material/TextField';
-import { BarChart } from '@mui/x-charts/BarChart';
-import { axisClasses } from '@mui/x-charts/ChartsAxis';
+import React, { useState, useEffect } from "react";
+import { LineChart } from "@mui/x-charts";
+import BackButton from "../../components/BackButton";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-interface DatasetItem {
-    month: string;
-    profit: number;
-    revenue: number;
-    cost: number;
-}
-
-const initialDataset: DatasetItem[] = [
-    { month: 'Jan', profit: 200, revenue: 400, cost: 10 },
-    { month: 'Feb', profit: 300, revenue: 500, cost: 20 },
-    { month: 'Mar', profit: 250, revenue: 450, cost: 18 },
-    { month: 'Apr', profit: 400, revenue: 600, cost: 30 },
-    { month: 'May', profit: 350, revenue: 550, cost: 28 },
-    { month: 'Jun', profit: 500, revenue: 700, cost: 40 },
-    { month: 'Jul', profit: 450, revenue: 650, cost: 30 },
-    { month: 'Aug', profit: 550, revenue: 750, cost: 40 },
-    { month: 'Sep', profit: 600, revenue: 800, cost: 50 },
-    { month: 'Oct', profit: 700, revenue: 900, cost: 60 },
-    { month: 'Nov', profit: 800, revenue: 1000, cost: 70 },
-    { month: 'Dec', profit: 900, revenue: 1100, cost: 80 },
-];
-
-interface TickParamsSelectorProps {
-    tickPlacement: string;
-    tickLabelPlacement: string;
-    setTickPlacement: React.Dispatch<React.SetStateAction<string>>;
-    setTickLabelPlacement: React.Dispatch<React.SetStateAction<string>>;
-}
-
-const TickParamsSelector: React.FC<TickParamsSelectorProps> = ({
-                                                                   tickPlacement,
-                                                                   tickLabelPlacement,
-                                                                   setTickPlacement,
-                                                                   setTickLabelPlacement,
-                                                               }) => {
-    return (
-        <Stack direction="column" justifyContent="space-between" sx={{ width: '100%' }}>
-            <FormControl>
-                <FormLabel id="tick-placement-radio-buttons-group-label">tickPlacement</FormLabel>
-                <RadioGroup
-                    row
-                    aria-labelledby="tick-placement-radio-buttons-group-label"
-                    name="tick-placement"
-                    value={tickPlacement}
-                    onChange={(event) => setTickPlacement(event.target.value)}
-                >
-                    <FormControlLabel value="start" control={<Radio />} label="start" />
-                    <FormControlLabel value="end" control={<Radio />} label="end" />
-                    <FormControlLabel value="middle" control={<Radio />} label="middle" />
-                    <FormControlLabel value="extremities" control={<Radio />} label="extremities" />
-                </RadioGroup>
-            </FormControl>
-            <FormControl>
-                <FormLabel id="label-placement-radio-buttons-group-label">tickLabelPlacement</FormLabel>
-                <RadioGroup
-                    row
-                    aria-labelledby="label-placement-radio-buttons-group-label"
-                    name="label-placement"
-                    value={tickLabelPlacement}
-                    onChange={(event) => setTickLabelPlacement(event.target.value)}
-                >
-                    <FormControlLabel value="tick" control={<Radio />} label="tick" />
-                    <FormControlLabel value="middle" control={<Radio />} label="middle" />
-                </RadioGroup>
-            </FormControl>
-        </Stack>
+const Dashboard = ({ sellerId }: { sellerId: number }) => {
+    const [chartType, setChartType] = useState<"faturamento" | "custo" | "lucro">(
+        "faturamento"
     );
-};
+    const [data, setData] = useState({
+        faturamento: { x: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], y: [] },
+        custo: { x: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], y: [] },
+        lucro: { x: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], y: [] },
+    });
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
-const chartSetting = {
-    yAxis: [
-        {
-            label: 'Valores (R$)',
-        },
-    ],
-    series: [
-        {
-            dataKey: 'profit',
-            label: 'Lucro',
-            stack: 'finance',
-            color: '#4caf50',
-            valueLabelDisplay: 'auto',
-            valueFormatter: (value: number) => `R$ ${value.toFixed(2)} (${((value / 400) * 100).toFixed(2)}%)`,
-        },
-        {
-            dataKey: 'revenue',
-            label: 'Faturamento',
-            stack: 'finance',
-            color: '#2196f3',
-            valueLabelDisplay: 'auto',
-            valueFormatter: (value: number) => `R$ ${value.toFixed(2)}`,
-        },
-        {
-            dataKey: 'cost',
-            label: 'Custo',
-            stack: 'finance',
-            color: '#f44336',
-            valueLabelDisplay: 'auto',
-            valueFormatter: (value: number) => `R$ ${value.toFixed(2)} (${((value / 400) * 100).toFixed(2)}%)`,
-        },
-    ],
-    height: 300,
-    sx: {
-        [`& .${axisClasses.directionY} .${axisClasses.label}`]: {
-            transform: 'translateX(-10px)',
-        },
-    },
-};
-
-const TickPlacementBars: React.FC = () => {
-    const [tickPlacement, setTickPlacement] = React.useState<string>('middle');
-    const [tickLabelPlacement, setTickLabelPlacement] = React.useState<string>('middle');
-    const [dataset, setDataset] = React.useState<DatasetItem[]>(initialDataset);
-
-    const handleInputChange = (index: number, field: keyof DatasetItem, value: number) => {
-        const updatedDataset = [...dataset];
-        updatedDataset[index][field] = value;
-        setDataset(updatedDataset);
+    const handleLogout = () => {
+        navigate("/home");
     };
 
+    const handleChartChange = (type: "faturamento" | "custo" | "lucro") => {
+        setChartType(type);
+    };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                const year = new Date().getFullYear();
+                const revenueResponse = await axios.get(`/api/${sellerId}/revenue/${year}`);
+                const spendingResponse = await axios.get(`/api/${sellerId}/spending/${year}`);
+
+                const revenue = revenueResponse.data; // Array de faturamento
+                const spending = spendingResponse.data; // Array de custo
+
+                // Calcular o lucro com base no faturamento e custo
+                const profit = revenue.map((rev: number, index: number) => rev - spending[index]);
+
+                setData({
+                    faturamento: { ...data.faturamento, y: revenue },
+                    custo: { ...data.custo, y: spending },
+                    lucro: { ...data.lucro, y: profit },
+                });
+            } catch (error) {
+                console.error("Erro ao buscar dados da API:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [sellerId]);
+
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center min-h-screen bg-gray-100">
+                <p className="text-xl font-semibold">Carregando dados...</p>
+            </div>
+        );
+    }
+
     return (
-        <div style={{ width: '100%', height: '400px' }}>
-            <TickParamsSelector
-                tickPlacement={tickPlacement}
-                tickLabelPlacement={tickLabelPlacement}
-                setTickPlacement={setTickPlacement}
-                setTickLabelPlacement={setTickLabelPlacement}
-            />
-            <Stack direction="column" spacing={2} sx={{ marginTop: 2 }}>
-                {dataset.map((data, index) => (
-                    <Stack key={data.month} direction="row" spacing={2}>
-                        <TextField
-                            label={`${data.month} - Lucro`}
-                            type="number"
-                            value={data.profit}
-                            onChange={(e) => handleInputChange(index, 'profit', Number(e.target.value))}
-                        />
-                        <TextField
-                            label={`${data.month} - Faturamento`}
-                            type="number"
-                            value={data.revenue}
-                            onChange={(e) => handleInputChange(index, 'revenue', Number(e.target.value))}
-                        />
-                        <TextField
-                            label={`${data.month} - Custo`}
-                            type="number"
-                            value={data.cost}
-                            onChange={(e) => handleInputChange(index, 'cost', Number(e.target.value))}
-                        />
-                    </Stack>
-                ))}
-            </Stack>
-            <BarChart
-                dataset={dataset}
-                xAxis={[{ scaleType: 'band', dataKey: 'month', tickPlacement, tickLabelPlacement }]}
-                {...chartSetting}
-            />
+        <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
+            {/* Botão de voltar */}
+            <div className="absolute top-6 left-6">
+                <BackButton showModalOnBack={true} onConfirmBack={handleLogout} />
+            </div>
+
+            {/* Logo */}
+            <div className="flex justify-center mb-6">
+                <img src="/logo.svg" alt="Logo" className="w-24 h-auto" />
+            </div>
+
+            {/* Container */}
+            <div className="flex flex-col items-center p-4 bg-gray-100 min-h-screen">
+                <h1 className="text-2xl font-bold mb-4">Relatórios de Desempenho</h1>
+                <div className="flex gap-4 mb-6">
+                    <button
+                        className={`px-4 py-2 rounded ${
+                            chartType === "faturamento"
+                                ? "bg-blue-500 text-white"
+                                : "bg-gray-200 text-gray-700"
+                        }`}
+                        onClick={() => handleChartChange("faturamento")}
+                    >
+                        Faturamento
+                    </button>
+                    <button
+                        className={`px-4 py-2 rounded ${
+                            chartType === "custo"
+                                ? "bg-blue-500 text-white"
+                                : "bg-gray-200 text-gray-700"
+                        }`}
+                        onClick={() => handleChartChange("custo")}
+                    >
+                        Custo
+                    </button>
+                    <button
+                        className={`px-4 py-2 rounded ${
+                            chartType === "lucro"
+                                ? "bg-blue-500 text-white"
+                                : "bg-gray-200 text-gray-700"
+                        }`}
+                        onClick={() => handleChartChange("lucro")}
+                    >
+                        Lucro
+                    </button>
+                </div>
+                <div className="w-full max-w-4xl bg-white shadow rounded-lg p-4">
+                    <LineChart
+                        xAxis={[{ data: data[chartType].x }]}
+                        series={[
+                            {
+                                data: data[chartType].y,
+                                label: chartType.charAt(0).toUpperCase() + chartType.slice(1),
+                            },
+                        ]}
+                        width={600}
+                        height={400}
+                    />
+                </div>
+            </div>
         </div>
     );
 };
 
-export default TickPlacementBars;
+export default Dashboard;
