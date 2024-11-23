@@ -3,11 +3,13 @@ import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
 import ContainerPedidos from "../../components/ContainerPedidos";
+import ContainerFerroVelho from "../../components/ContainerFerroVelho";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Seller } from "../../utils/types/entities";
 
 interface Car {
   id: string;
@@ -36,6 +38,7 @@ function useQuery() {
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
   const [purchases, setPurchases] = useState<Order[]>([]);
+  const [seller, setSeller] = useState<Seller>({} as Seller);
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -47,11 +50,11 @@ function MeuEstoque() {
 
   let sellerId = "";
   const queryParam = query.get("seller");
+  const decoded = jwtDecode<DecodedToken>(token);
 
   if (queryParam) {
-    sellerId = queryParam;
+    sellerId = queryParam;  
   } else {
-    const decoded = jwtDecode<DecodedToken>(token);
     sellerId = decoded.id;
   }
 
@@ -101,9 +104,30 @@ function MeuEstoque() {
     }
   };
 
+  const getSeller = async () => {
+    try {
+      const response = await api.get(`/seller/${queryParam}`);
+      
+      const adjustedData: Seller = {
+        id: response.data.user_id,
+        name: response.data.company_name,
+      };
+
+      setSeller(adjustedData);
+
+      console.log("Seller:", adjustedData);
+    } catch (error) {
+      console.error("Error fetching sellers:", error);
+    }
+  }
+
   useEffect(() => {
     getStock();
-    getPurchases();
+    if (decoded.role == "admin") {
+      getSeller();
+    } else {
+      getPurchases();
+    }
   }, []);
   
   const handleConfirm = async (orderId: string) => {
@@ -144,7 +168,11 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
+      {decoded.role === "admin" ?
+      <ContainerFerroVelho isLoading={isLoading} seller={seller} />
+      :
       <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} />
+      }
       <ContainerEstoque>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">
