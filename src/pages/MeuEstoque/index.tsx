@@ -1,58 +1,170 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
+import ContainerPedidos from "../../components/ContainerPedidos";
+import api from "../../services/api";
+import { DecodedToken } from "../../dtos/decodedToken";
+import { jwtDecode } from "jwt-decode";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+interface Car {
+  id: string;
+  carName: string;
+  costs: number;
+  purchaseDate: string;
+  registeredParts: number;
+  soldParts: number;
+  expectedReturn: number;
+  currentReturn: number;
+}
+
+interface Order {
+  id: string;
+  item: string;
+  price: number;
+  date: string;
+  status: number;
+  buyer: string;
+}
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
 
 function MeuEstoque() {
+  const [stock, setStock] = useState<Car[]>([]);
+  const [purchases, setPurchases] = useState<Order[]>([]);
+  const query = useQuery();
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const token = localStorage.getItem("token");
+  if (!token) {
+    throw new Error("No token found");
+  }
+
+  let sellerId = "";
+  const queryParam = query.get("seller");
+
+  if (queryParam) {
+    sellerId = queryParam;
+  } else {
+    const decoded = jwtDecode<DecodedToken>(token);
+    sellerId = decoded.id;
+  }
+
+  const getStock = async () => {
+    try {
+      const response = await api.get(`/seller/${sellerId}/cars`);
+      
+      const adjustedData = response.data.map((car: any) => ({
+        id: car.id,
+        carName: `${car.model.brand.enumerator} ${car.model.enumerator}`,
+        costs: car.cost,
+        currentReturn: car.parts.reduce((acc: number, part: any) => {
+          if (part.part_status_id === 3) {
+            return acc + part.price;
+          }
+          return acc;
+        }
+        , 0),
+        purchaseDate: new Date(car.purchase_date).toLocaleDateString("pt-BR"),
+        registeredParts: car.parts.length,
+        expectedReturn: car.parts.reduce((acc: number, part: any) => acc + part.price, 0),
+        soldParts: car.parts.filter((part: any) => part.part_status_id === 3).length,
+      }));
+
+      setStock(adjustedData);
+    } catch (error) {
+      console.error("Error fetching stock data:", error);
+    }
+  };
+  
+  const getPurchases = async () => {
+    try {
+      const response = await api.get(`/seller/${sellerId}/purchases`);
+      
+      const adjustedOrders = response.data.map((order: any) => ({
+        id: order.part.id,
+        item: `${order.part.part_type.enumerator} (${order.part.car.model.brand.enumerator} ${order.part.car.model.enumerator})`,
+        price: order.part.price,
+        date: new Date(order.purchase.created_at).toLocaleDateString("pt-BR"),
+        status: order.part.part_status.id,
+        buyer: order.purchase.buyer.company_name,
+      }));
+
+      setPurchases(adjustedOrders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+    }
+  };
+
+  useEffect(() => {
+    getStock();
+    getPurchases();
+  }, []);
+  
+  const handleConfirm = async (orderId: string) => {
+    
+    try {
+      // Aqui você pode fazer a requisição para a API para confirmar a venda
+      setIsLoading(true);
+      const response = await api.put(`/purchase/${orderId}/update_purchase`);
+      setIsLoading(false);
+      
+      console.log("Venda confirmada com sucesso:", response.data);
+      getPurchases();
+      getStock();
+            
+    } catch (error) {
+      console.error("Ocorreu um erro ao tentar confirmar a venda:",
+        error
+      );
+    }
+  };
+  
+  console.log("purchases", purchases);
+
   return (
-    <div className="bg-orange-100">
+    <div className="bg-orange-100 min-h-screen">
       <Header
-        leftComponent={<img src="logo.svg" alt="Logo" className="w-24 h-24" />}
+        leftComponent={
+          <img
+            src="logo.svg"
+            alt="Logo"
+            className="w-24 h-24"
+            onClick={() => navigate("/home")}
+            style={{ cursor: "pointer" }}
+          />
+        }
         rightComponent={
           <h1 className="text-black items-center">Bom pra carro</h1>
         }
         customClass="bg-orange-100"
       />
+      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} />
       <ContainerEstoque>
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
-        <CarCard
-          idCar="430439"
-          carName="Celta"
-          costs={45000}
-          currentReturn={300}
-          purchaseDate="12/03/1999"
-          registeredParts={30}
-          expectedReturn={500}
-          soldParts={30}
-        />
+        {stock.length === 0 ? (
+          <h1 className="text-center text-gray-600">
+            Você ainda não possui carros cadastrados
+          </h1>
+        ) : (
+          stock.map((car) => (
+            <CarCard
+              key={car.id}
+              idCar={car.id}
+              carName={car.carName}
+              costs={car.costs}
+              currentReturn={car.currentReturn}
+              purchaseDate={car.purchaseDate}
+              registeredParts={car.registeredParts}
+              expectedReturn={car.expectedReturn}
+              soldParts={car.soldParts || 0}
+            />
+          ))
+        )}
       </ContainerEstoque>
     </div>
   );

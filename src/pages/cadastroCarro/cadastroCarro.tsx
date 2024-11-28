@@ -24,6 +24,7 @@ const pieceSchema = z.object({
   observacao: z.string().optional(),
 });
 
+
 const carSchema = z.object({
   marca: z
     .number()
@@ -234,7 +235,9 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
         throw new Error("Failed to submit data");
       }
 
-      navigate("/home");
+      navigate("/home", {
+        state: { createdCar: true }
+      });
 
       // Handle successful submission
     } catch (error) {
@@ -252,6 +255,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       <div className="flex justify-center mb-6">
         <img src="/logo.svg" alt="Logo" className="w-20 h-auto" />
       </div>
+      
       <div className="w-full max-w-7xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg max-h-[75vh] overflow-y-scroll">
           <div className="w-full max-w-7xl py-5">

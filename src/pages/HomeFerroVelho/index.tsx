@@ -1,18 +1,22 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import BackButton from "../../components/BackButton";
 import ButtonHome from "../../components/ButtonHome";
+import Toast from "../../components/Toast";
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
 
+  const location = useLocation();
+  const { createdCar } = location.state || {};
+
   const handleLogout = () => {
-    console.log("quit_homescreen");
     navigate("/"); // <== voltar
   };
 
   return (
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
+      <Toast message="Carro cadastrado com sucesso" isOpen={createdCar} />
       {/*botao de voltar*/}
       <div className="absolute top-6 left-6">
         <BackButton showModalOnBack={true} onConfirmBack={handleLogout} />
@@ -35,25 +39,28 @@ const Home: React.FC = () => {
           <ButtonHome
             isFluid={true}
             onClick={() => navigate("/cadastro-carro")}
-            icon="carro.svg"
+            icon="carro.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Cadastrar Veículo</span>
+            <span className="text-center font-semibold text-lg mb-0">Cadastrar Veículo</span>
           </ButtonHome>
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/meu-estoque")}
-            icon="estoque.svg"
+            onClick={() => navigate("/estoque")}
+            icon="estoque.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Ver Estoque</span>
+            <span className="text-center font-semibold text-lg mb-1">Estoque</span>
           </ButtonHome>
 
           <ButtonHome
             isFluid={true}
-            onClick={() => navigate("/")}
-            icon="stonks.svg"
+            onClick={() => navigate("/relatorios")}
+            icon="vendas.png"
+            customClass="max-h-[230px]"
           >
-            <span className="text-center text-sm mb-1">Rendimentos</span>
+            <span className="text-center font-semibold text-lg mb-1">Rendimentos</span>
           </ButtonHome>
         </div>
       </div>

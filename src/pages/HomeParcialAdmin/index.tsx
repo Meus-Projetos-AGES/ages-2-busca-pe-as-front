@@ -1,50 +1,53 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Input from "../../components/Input";
 import Button from "../../components/Button";
 import Header from "../../components/Header";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/Toast";
+import api from "../../services/api";
 
 interface Vendedor {
-    cdv: string;
-    nome: string;
+  cdv: string;
+  nome: string;
+  id: string;    
 }
 
 
 const HomeParcialAdmin: React.FC = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState("");
+    const [sellers, setSellers] = useState<Vendedor[]>([]);
+    const location = useLocation();
+    const { createdSeller } = location.state || {};
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value);
     };
 
     // Lista de vendedores (apenas um mock do que vai ser puxado do back)
-    const vendedores: Vendedor[] = [
-        { cdv: '00001', nome: "New User Premium Support" },
-        { cdv: '00002', nome: "Regular User Support" },
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"},
-        {cdv: '00003', nome: "Junkyard"}
-    ];
+    useEffect(() => {
+      const fetchSellers = async () => {
+        const data = await api.get(`/seller`).then((response) => response.data).catch((error) => console.error('Error fetching brands: ', error))
+                
+        if (!data) {
+          return;
+        }
+  
+        const sellersAdapted = data.map(
+          (item: { seller_code: string; company_name: string, user_id: string }) => {
+            return {
+              cdv: item.seller_code,
+              nome: item.company_name,
+              id: item.user_id
+            };
+          }
+        );
+  
+        setSellers(sellersAdapted);
+      };
+  
+      fetchSellers();
+    }, []);
 
     const leftComponent = <h2 className="text-xl font-semibold ml-4">Vendedores</h2>;
     const centerComponent = (
@@ -69,6 +72,8 @@ const HomeParcialAdmin: React.FC = () => {
     
     return (
         <div className="relative flex-col items-center min-h-screen bg-[#FFF4EA] pb-6">
+          <Toast message="Vendedor cadastrado com sucesso" isOpen={createdSeller} />
+          
                 <Header 
                 leftComponent = {leftComponent}
                 centerComponent = {centerComponent}
@@ -89,13 +94,13 @@ const HomeParcialAdmin: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody>
-                    {vendedores
+                    {sellers
                         .filter(vendedor => 
                             vendedor.nome.toLowerCase().includes(searchTerm.toLowerCase()) || 
                             vendedor.cdv.includes(searchTerm)
                         )
                         .map((vendedor) => (
-                            <tr key={vendedor.cdv}>
+                            <tr className="cursor-pointer" key={vendedor.id} onClick={()=>navigate(`/estoque?seller=${vendedor.id}`)}>
                                 <td className="border border-gray-300 p-2">{vendedor.cdv}</td>
                                 <td className="border border-gray-300 p-2">{vendedor.nome}</td>
                             </tr>

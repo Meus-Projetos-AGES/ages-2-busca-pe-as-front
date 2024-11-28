@@ -114,8 +114,8 @@ const Dropdown: React.FC<DropdownProps> = ({
       >
         <button
           onClick={toggleDropdown}
-          className={`w-full flex justify-between items-center px-4 py-2 text-sm bg-gray-100 text-gray-900 border
-            ${disabled ? "bg-gray-300 cursor-not-allowed" : "bg-gray-100"}
+          className={`w-full flex justify-between items-center px-4 py-2 text-sm bg-white text-gray-900 border
+            ${disabled ? "bg-gray-300 cursor-not-allowed" : "bg-white"}
             ${
               error ? "border-red-500" : "border-gray-300"
             } rounded-full focus:outline-none`}
