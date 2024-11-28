@@ -10,6 +10,8 @@ import BackButton from "../../components/BackButton";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
+import Toast from "../../components/Toast";
+import { ClosedCaptionDisabledSharp } from "@mui/icons-material";
 
 interface optionDto {
   value: string;
@@ -71,7 +73,7 @@ const EditarCarro = ({
   const parts = [
     //editar primeira peça, adicionar outras duas
     { nome: 1, preco: "100.00", id: "1", observacao: "Peça A" },
-    { nome: 2, preco: "200.00", id: "", observacao: "Peça B" },
+    { nome: 2, preco: "200.00", id: "2", observacao: "Peça B" },
     { nome: 3, preco: "300.00", id: "", observacao: "Peça C" },
 
   ];
@@ -79,7 +81,9 @@ const EditarCarro = ({
   const [carData, setCarData] = useState<CarData>({ marca: marca, ano: ano, valor: valor, modelo: modelo, data_de_compra: data_de_compra });
   const [pieceForms, setPieceForms] = useState<PieceData[]>(parts);
   const [carErrors, setCarErrors] = useState<any>({});
-const [pieceErrors, setPieceErrors] = useState<any[]>([]);
+  const [pieceErrors, setPieceErrors] = useState<any[]>([]);
+  const [failedDelete, setFailedDelete] = useState(false);
+  const [toastKey, setToastKey] = useState(0);
 
   const navigate = useNavigate();
 
@@ -95,7 +99,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   const [carBrand, setCarBrand] = useState<optionDto[] | []>([]);
   const [carPart, setCarPart] = useState<optionDto[] | []>([]);
   const [carModel, setCarModel] = useState<optionDto[] | []>([]);
-  const [deletedPieces, setDeletedPiece] = useState<number[] | []>([]);
+  
 
   useEffect(() => {
     const fetchBrands = async () => {
@@ -186,13 +190,28 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
     setPieceForms(newPieceForms);
   };
 
-  const handleDeletePiece = (index: number) => {
+  const handleDeletePiece = async (index: number) => {
     if (pieceForms.length <= 1) return;
-    const newPieces = [...pieceForms];
-    const deletedPiece = newPieces.splice(index, 1);
-    if(deletedPiece[0].id){
-      setDeletedPiece([...deletedPieces, parseInt(deletedPiece[0].id)]);
+    const pieceToDelete = pieceForms[index];
+  
+    if (pieceToDelete.id) {
+      try {
+        const response = await api.put(`/part/${pieceToDelete.id}/delete`);
+        if (response.status >= 200 && response.status < 300) {
+          console.log(`Piece with ID ${pieceToDelete.id} deleted successfully.`);
+        } else {
+          throw new Error(`Failed to delete part: ${response.statusText}`);
+        }
+      } catch (error) {
+        
+        console.error(`Error deleting part with ID ${pieceToDelete.id}:`, error);
+        setFailedDelete(true);
+        setToastKey (toastKey + 1);
+        return; 
+      }
     }
+    const newPieces = [...pieceForms];
+    newPieces.splice(index, 1);
     setPieceForms(newPieces);
   };
 
@@ -303,18 +322,6 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
         }
       }
 
-      // Delete parts
-      for (const partId of deletedPieces) {
-        const partResponse = await api.put(
-          `/part/${partId}/delete`
-        );
-
-        if (partResponse.status < 200 || partResponse.status >= 300) {
-          console.log("Error deleting parts");
-          throw new Error(`Failed to delete part data: ${partResponse.statusText}`);
-        }
-      }
-
       navigate("/home");
 
       // Handle successful submission
@@ -327,6 +334,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   return (
     
     <div className="relative flex flex-col justify-center items-center min-h-screen bg-[#FFF4EA]">
+      <Toast key = {toastKey} message="Esta peça não pode ser deletada porque é parte de uma compra" isOpen={failedDelete} isSuccess ={false}/>
       <div className="absolute top-6 left-6">
         <BackButton showModalOnBack={true} />
       </div> 
