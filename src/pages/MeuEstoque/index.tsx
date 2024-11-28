@@ -27,6 +27,7 @@ interface Order {
   date: string;
   status: number;
   buyer: string;
+  part_id: number;
 }
 
 function useQuery() {
@@ -93,6 +94,7 @@ function MeuEstoque() {
         date: new Date(order.purchase.created_at).toLocaleDateString("pt-BR"),
         status: order.part.part_status.id,
         buyer: order.purchase.buyer.company_name,
+        part_id: order.part.id
       }));
 
       setPurchases(adjustedOrders);
@@ -125,7 +127,26 @@ function MeuEstoque() {
     }
   };
   
-  console.log("purchases", purchases);
+  const handleCancel = async (partId: number) => {
+    
+    try {
+      // Aqui você pode fazer a requisição para a API para cancelar a venda
+      setIsLoading(true);
+      const response = await api.delete(`/seller/${partId}/delete_purchase`);
+      setIsLoading(false);
+      
+      console.log("Peça cancelada:", response.data);
+      getPurchases();
+      getStock();
+      
+      console.log("cancelou")
+            
+    } catch (error) {
+      console.error("Ocorreu um erro ao tentar cancelar a venda:",
+        error
+      );
+    }
+  };
 
   return (
     <div className="bg-orange-100 min-h-screen">
@@ -144,7 +165,7 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
-      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} />
+      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} handleCancel={handleCancel} />
       <ContainerEstoque>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">

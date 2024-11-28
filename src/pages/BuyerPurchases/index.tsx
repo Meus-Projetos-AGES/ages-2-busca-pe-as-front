@@ -91,6 +91,7 @@ const BuyerPurchases: React.FC = () => {
                     description={purchase.description}
                     purchase_parts={purchase.purchase_parts}
                     created_at={purchase.created_at}
+                    canceled_purchase_parts={purchase.canceled}
                   />
                 ))
               )}
