@@ -28,7 +28,6 @@ interface CarPartsTableProps {
   totalPartsValue: number; // Valor total das peças
 }
 
-// Função para decodificar o token JWT
 function parseJwt(token: string): any {
   const base64Url = token.split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -67,7 +66,7 @@ const TabelaCarro: React.FC = () => {
       const data = response.data;
 
       // Converter o custo do carro para reais
-      const cost = data.cost ;
+      const cost = data.cost;
 
       // Mapear as peças, convertendo os preços para reais e ajustando os status
       const parts: CarPart[] = data.parts.map((part: any) => {
@@ -128,6 +127,11 @@ const TabelaCarro: React.FC = () => {
     }
   };
 
+  // Função para atualizar os dados após mudança de status
+  const handleStatusChange = () => {
+    handleFetchParts();
+  };
+
   useEffect(() => {
     handleFetchParts();
   }, []);
@@ -152,6 +156,7 @@ const TabelaCarro: React.FC = () => {
           currentReturn={carData.currentReturn}
           totalPartsValue={carData.totalPartsValue}
           parts={carData.parts}
+          onStatusChange={handleStatusChange} // Passa a função para atualizar o estado
         />
       ) : (
         <p>Carregando dados...</p>

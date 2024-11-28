@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from '../../components/Button';
+import api from '../../services/api';
 
 interface CarPart {
   id: string;
@@ -17,6 +18,8 @@ interface CarPartsTableProps {
   cost: number;
   expectedReturn: number;
   currentReturn: number;
+  totalPartsValue: number;
+  onStatusChange: () => void; // Função para atualizar o estado no componente pai
 }
 
 const CarPartsTable: React.FC<CarPartsTableProps> = ({
@@ -27,10 +30,14 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   cost,
   expectedReturn,
   currentReturn,
+  totalPartsValue,
+  onStatusChange,
 }) => {
   const totalRegisteredParts = parts.length;
+
+  // Total de peças vendidas
   const totalSoldParts = parts.filter(
-    (part) => part.status === 'sold' || part.status === 'Vendido'
+    (part) => part.status === 'Vendida'
   ).length;
 
   const formatCurrency = (value: number): string =>
@@ -42,11 +49,20 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   const expectedReturnFormatted = formatCurrency(expectedReturn);
   const currentReturnFormatted = formatCurrency(currentReturn);
   const costFormatted = formatCurrency(cost);
+  const totalPartsValueFormatted = formatCurrency(totalPartsValue);
 
+  // Função para alterar o status da peça
+  const handleMarkAsSold = async (partId: string) => {
+    try {
+      await api.put(`/parts/${partId}/status`, {
+        status: 'sold',
+      });
 
-  const handleStatusChange = (partId: string) => {
- 
-    console.log(`Change status of part ${partId} to 'sold'`);
+      // Atualiza o estado no componente pai
+      onStatusChange();
+    } catch (error) {
+      console.error('Erro ao atualizar o status da peça:', error);
+    }
   };
 
   return (
@@ -96,7 +112,9 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                 <th className="sticky top-0 bg-gray-100 z-10 px-4 py-4 text-left text-base font-medium text-gray-600 uppercase tracking-wider">
                   Data
                 </th>
-                <th className="sticky top-0 bg-gray-100 z-10 px-4 py-4"></th>
+                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -107,8 +125,8 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-base">
                     <span
-                      className={`px-2 inline-flex text-sm leading-5 font-semibold rounded-full ${
-                        part.status === 'sold' || part.status === 'Vendido'
+                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        part.status === 'Vendida'
                           ? 'bg-green-100 text-green-800'
                           : 'bg-yellow-100 text-yellow-800'
                       }`}
@@ -122,15 +140,15 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                   <td className="px-4 py-4 whitespace-nowrap text-base text-gray-800">
                     {part.date}
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-base text-gray-800">
-                    {part.status !== 'sold' && part.status !== 'Vendido' ? (
-                      <button
-                        className="bg-orange-500 text-white hover:bg-orange-600 px-4 py-2 rounded-full"
-                        onClick={() => handleStatusChange(part.id)}
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                    {part.status === 'Em estoque' && (
+                      <Button
+                        className="bg-green-500 text-white hover:bg-green-600 text-xs px-2 py-1 rounded"
+                        onClick={() => handleMarkAsSold(part.id)}
                       >
                         Marcar como Vendida
-                      </button>
-                    ) : null}
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -152,7 +170,11 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
           </div>
           <div className="hidden md:block border-l border-gray-300 mx-6 self-stretch"></div>
           <div className="flex flex-col">
-            <p className="text-xl text-gray-800">
+            <p className="text-lg text-gray-800">
+              Valor total das peças:{' '}
+              <strong>{totalPartsValueFormatted}</strong>
+            </p>
+            <p className="text-lg text-gray-800">
               Lucro esperado: <strong>{expectedReturnFormatted}</strong>
             </p>
             <p className="text-xl text-gray-800">
