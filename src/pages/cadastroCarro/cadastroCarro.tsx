@@ -44,13 +44,14 @@ export interface PieceData {
   preco: string;
   id: string;
   observacao?: string;
+  part_status: number;
 }
 
 
 const CadastroCarro = () => {
 
   const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
-  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "" }]);
+  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "",  part_status: 1 }]);
   const [carErrors, setCarErrors] = useState<any>({});
 const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
@@ -143,7 +144,7 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
   }, [carBrandSelected]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "", part_status: 1 }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 

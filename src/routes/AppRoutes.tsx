@@ -64,7 +64,14 @@ const AppRoutes = () => {
           }
         />
 
-        <Route path="/estoque/:car_id" element={<TabelaCarro />} />
+          <Route
+          path="/estoque/:car_id"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <TabelaCarro />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/cadastro-carro"

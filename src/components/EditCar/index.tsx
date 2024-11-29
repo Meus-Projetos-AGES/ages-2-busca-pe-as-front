@@ -153,7 +153,7 @@ export const EditCar = ({
   }, [carBrandSelected]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "", part_status: 1 }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -259,7 +259,7 @@ export const EditCar = ({
 
       for (const part of existingParts) {
         const partData = {
-          part_status_id: 1,
+          part_status_id: part.part_status,
           part_type_id: Number(part.nome),
           description: part.observacao,
           price: Number(part.preco),
@@ -296,7 +296,9 @@ export const EditCar = ({
         }
       }
 
-      navigate("/home");
+      navigate("/estoque", {
+        state: { editedCar: true }
+      });
 
     } catch (error) {
       console.error("Error submitting data:", error);
@@ -316,7 +318,7 @@ export const EditCar = ({
             setIsModalOpen(false)
           }}
         />
-      <Toast key = {toastKey} message="Esta peça não pode ser deletada porque é parte de uma compra" isOpen={failedDelete} isSuccess ={false}/>
+      <Toast key = {toastKey} message="Esta peça não pode ser deletada porque é parte de uma compra" isOpen={failedDelete} isSuccess={false}/>
       <div className="w-full max-w-7xl py-5">
         <div className="bg-white p-8 rounded-lg shadow-lg max-h-[70vh] overflow-y-scroll">
           <div className="w-full max-w-7xl py-5">
