@@ -1,4 +1,4 @@
-import { useBuyerRegisterStore } from '../../stores/useBuyerRegisterStore.ts';
+import { useBuyerRegisterStore } from '../../stores/useBuyerRegisterStore';
 import BuyerRegisterStep1 from '../../components/BuyerRegisterStep1';
 import BuyerRegisterStep2 from '../../components/BuyerRegisterStep2';
 import BuyerRegisterStep3 from '../../components/BuyerRegisterStep3';

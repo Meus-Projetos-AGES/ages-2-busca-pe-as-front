@@ -148,6 +148,13 @@ export type Purchase = {
   buyer_id: number;
   buyer: Buyer;
   purchase_parts: PurchasePart[];
+  canceled: CanceledPurchasePart[];
+};
+
+export type CanceledPurchasePart = {
+  part_id: number;
+  purchase_id: Purchase;
+  part: Part;
 };
 
 export type PurchasePart = {
