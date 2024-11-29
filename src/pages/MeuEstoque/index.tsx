@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
@@ -57,16 +58,22 @@ function MeuEstoque() {
   const getStock = async () => {
     try {
       const response = await api.get(`/seller/${sellerId}/cars`);
-
+      
       const adjustedData = response.data.map((car: any) => ({
         id: car.id,
         carName: `${car.model.brand.enumerator} ${car.model.enumerator}`,
         costs: car.cost,
-        currentReturn: car.currentReturn,
+        currentReturn: car.parts.reduce((acc: number, part: any) => {
+          if (part.part_status_id === 3) {
+            return acc + part.price;
+          }
+          return acc;
+        }
+        , 0),
         purchaseDate: new Date(car.purchase_date).toLocaleDateString("pt-BR"),
         registeredParts: car.parts.length,
-        expectedReturn: car.expectedReturn,
-        soldParts: car.soldParts,
+        expectedReturn: car.parts.reduce((acc: number, part: any) => acc + part.price, 0),
+        soldParts: car.parts.filter((part: any) => part.part_status_id === 3).length,
       }));
 
       setStock(adjustedData);
@@ -79,8 +86,6 @@ function MeuEstoque() {
     try {
       const response = await api.get(`/seller/${sellerId}/purchases`);
       
-      console.log(response.data);
-
       const adjustedOrders = response.data.map((order: any) => ({
         id: order.part.id,
         item: `${order.part.part_type.enumerator} (${order.part.car.model.brand.enumerator} ${order.part.car.model.enumerator})`,
@@ -111,14 +116,16 @@ function MeuEstoque() {
       
       console.log("Venda confirmada com sucesso:", response.data);
       getPurchases();
+      getStock();
             
     } catch (error) {
       console.error("Ocorreu um erro ao tentar confirmar a venda:",
         error
       );
     }
-    
   };
+  
+  console.log("purchases", purchases);
 
   return (
     <div className="bg-orange-100 min-h-screen">

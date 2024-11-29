@@ -5,6 +5,7 @@ import CartItem from "../../components/ItemCarrinho";
 import { useBuyerStore } from "../../store";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import api from "../../services/api";
+import { useNavigate } from "react-router-dom";
 
 interface CartItem {
   id: number;
@@ -17,6 +18,7 @@ interface CartItem {
 const Carrinho: React.FC = () => {
   const [isLoading, setIsLoading] = React.useState(false);
   const cartItems = useBuyerStore((state) => state.cart);
+  const navigate = useNavigate();
 
   const totalItems = cartItems.length;
   const totalPrice = cartItems.reduce((total, item) => total + item.price, 0);
@@ -41,8 +43,14 @@ const Carrinho: React.FC = () => {
 
     try {
       setIsLoading(true); // Inicia o estado de carregamento
-      const response = await api.post(`/purchase`, postBody);
+      await api.post(`/purchase`, postBody);
       setIsLoading(false); // Finaliza o estado de carreg
+      
+      // Limpa o carrinho
+      useBuyerStore.setState({ cart: [] });
+      navigate("/mecanico/historico", {
+        state: { createdPurchase: true }
+      });
     } catch (error) {
       console.error(error);
     }
