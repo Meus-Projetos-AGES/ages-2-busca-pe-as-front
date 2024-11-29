@@ -8,6 +8,7 @@ import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/Toast";
 
 interface Car {
   id: string;
@@ -39,6 +40,9 @@ function MeuEstoque() {
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  
+  const location = useLocation();
+  const { editedCar } = location.state || {};
   
   const token = localStorage.getItem("token");
   if (!token) {
@@ -125,10 +129,9 @@ function MeuEstoque() {
     }
   };
   
-  console.log("purchases", purchases);
-
   return (
     <div className="bg-orange-100 min-h-screen">
+      <Toast message="Edição de carro realizada com sucesso" isOpen={editedCar} />
       <Header
         leftComponent={
           <img

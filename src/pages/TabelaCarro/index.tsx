@@ -12,7 +12,7 @@ interface DecodedToken {
 interface CarPart {
   id: string;
   name: string;
-  status: string;
+  status: 'Em estoque' | 'Encomendada' | 'Vendida';
   price: number; // O preço é um número
   date: string;
 }
@@ -71,18 +71,21 @@ const TabelaCarro: React.FC = () => {
       // Mapear as peças, convertendo os preços para reais e ajustando os status
       const parts: CarPart[] = data.parts.map((part: any) => {
         // Converter o status
+        
         let status = part.part_status.enumerator;
         if (status === 'available' || status === 'Disponível') {
           status = 'Em estoque';
         } else if (status === 'sold' || status === 'Vendido') {
           status = 'Vendida';
+        } else if (status === "ordered") {
+          status = "Encomendada"
         }
 
         return {
           id: part.id.toString(),
           name: `${part.part_type.enumerator} (${data.model.brand.enumerator} ${data.model.enumerator})`,
           status: status,
-          price: part.price / 100, // Converter para reais
+          price: part.price, // Converter para reais
           date: new Date(part.updated_at).toLocaleDateString('pt-BR'),
         };
       });
@@ -155,6 +158,7 @@ const TabelaCarro: React.FC = () => {
           expectedReturn={carData.expectedReturn}
           currentReturn={carData.currentReturn}
           totalPartsValue={carData.totalPartsValue}
+          carId={car_id as string}
           parts={carData.parts}
           onStatusChange={handleStatusChange} // Passa a função para atualizar o estado
         />

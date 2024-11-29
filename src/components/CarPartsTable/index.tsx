@@ -6,7 +6,7 @@ import api from '../../services/api';
 interface CarPart {
   id: string;
   name: string;
-  status: string;
+  status: 'Em estoque' | 'Encomendada' | 'Vendida';
   price: number;
   date: string;
 }
@@ -55,23 +55,15 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   const costFormatted = formatCurrency(cost);
   const totalPartsValueFormatted = formatCurrency(totalPartsValue);
 
-  // Função para alterar o status da peça
-  const handleMarkAsSold = async (partId: string) => {
-    try {
-      await api.put(`/parts/${partId}/status`, {
-        status: 'sold',
-      });
-
-      // Atualiza o estado no componente pai
-      onStatusChange();
-    } catch (error) {
-      console.error('Erro ao atualizar o status da peça:', error);
-    }
-  };
-
   const handleEditClick = () => {
     navigate(`/estoque/${carId}/editar`);
   };
+  
+  const statusColor ={
+    "Em estoque": "bg-yellow-100 text-yellow-800",
+    "Encomendada": 'bg-green-100 text-green-800',
+    "Vendida": 'bg-green-100 text-green-800'
+  }
 
   return (
     <div className="bg-white p-8 rounded-lg shadow-md mx-auto w-full md:w-11/12 lg:w-10/12 xl:w-9/12 2xl:w-8/12">
@@ -120,9 +112,6 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                 <th className="sticky top-0 bg-gray-100 z-10 px-4 py-4 text-left text-base font-medium text-gray-600 uppercase tracking-wider">
                   Data
                 </th>
-                <th className="sticky top-0 bg-gray-100 z-10 px-6 py-3 text-left text-sm font-medium text-gray-600 uppercase tracking-wider">
-                  Ações
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -133,11 +122,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-base">
                     <span
-                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        part.status === 'Vendida'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}
+                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColor[part.status as 'Em estoque' | 'Encomendada' | 'Vendida']}`}
                     >
                       {part.status}
                     </span>
@@ -147,16 +132,6 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-base text-gray-800">
                     {part.date}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                    {part.status === 'Em estoque' && (
-                      <Button
-                        className="bg-green-500 text-white hover:bg-green-600 text-xs px-2 py-1 rounded"
-                        onClick={() => handleMarkAsSold(part.id)}
-                      >
-                        Marcar como Vendida
-                      </Button>
-                    )}
                   </td>
                 </tr>
               ))}
