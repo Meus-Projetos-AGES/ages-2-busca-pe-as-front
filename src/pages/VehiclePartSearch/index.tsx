@@ -1,4 +1,3 @@
- 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef } from "react";
 
@@ -20,6 +19,9 @@ interface VehiclePartSearchState {
   carModel: { value: string; label: string } | null;
   yearFrom: { value: string; label: string } | null;
   yearTo: { value: string; label: string } | null;
+  partLoading: boolean;
+  partOptions: { value: string; label: string }[];
+  carPart: { value: string; label: string } | null;
   searchLoading: boolean;
   partsResult: Part[];
 }
@@ -33,6 +35,9 @@ const defaultState: VehiclePartSearchState = {
   carModel: null,
   yearFrom: null,
   yearTo: null,
+  partLoading: false,
+  partOptions: [],
+  carPart: null,
   searchLoading: false,
   partsResult: [],
 };
@@ -51,6 +56,7 @@ const VehiclePartSearch: React.FC = () => {
   useEffect(() => {
     if (isFirstRender.current) {
       handleFetchBrands();
+      handleFetchParts(); // Carregar peças disponíveis
       isFirstRender.current = false;
     }
   }, []);
@@ -70,6 +76,24 @@ const VehiclePartSearch: React.FC = () => {
     } catch (error) {
       console.error("Error fetching brands: ", error);
       setState((prevState) => ({ ...prevState, brandLoading: false }));
+    }
+  };
+
+  const handleFetchParts = async () => {
+    setState((prevState) => ({ ...prevState, partLoading: true }));
+    try {
+      const data = await api.get(`/part`).then((response) => response.data);
+      setState((prevState) => ({
+        ...prevState,
+        partOptions: data.map((part: any) => ({
+          value: part.id,
+          label: part.enumerator, 
+        })),
+        partLoading: false,
+      }));
+    } catch (error) {
+      console.error("Error fetching parts: ", error);
+      setState((prevState) => ({ ...prevState, partLoading: false }));
     }
   };
 
@@ -102,6 +126,7 @@ const VehiclePartSearch: React.FC = () => {
       ...(state.carModel?.value && { model_id: state.carModel.value }),
       ...(state.yearFrom?.value && { year_from: state.yearFrom.value }),
       ...(state.yearTo?.value && { year_to: state.yearTo.value }),
+      ...(state.carPart?.value && { part_type_id: state.carPart.value }),
     };
     try {
       const data = await api
@@ -130,6 +155,7 @@ const VehiclePartSearch: React.FC = () => {
       carModel: null,
       yearFrom: null,
       yearTo: null,
+      carPart: null,
     }));
   };
 
@@ -206,6 +232,22 @@ const VehiclePartSearch: React.FC = () => {
                 isDisabled={
                   !state.carBrand?.value || !state.modelOptions.length
                 }
+                className="mt-4"
+              />
+              <Select
+                value={state.carPart}
+                onChange={(value) =>
+                  setState((prevState) => ({
+                    ...prevState,
+                    carPart: value as { value: string; label: string },
+                  }))
+                }
+                options={state.partOptions}
+                placeholder="Peça do veículo..."
+                styles={customStyles}
+                loadingMessage={() => "Carregando peças..."}
+                isLoading={state.partLoading}
+                isDisabled={!state.carModel?.value}
                 className="mt-4"
               />
               <div className="flex space-x-2 mt-4">
