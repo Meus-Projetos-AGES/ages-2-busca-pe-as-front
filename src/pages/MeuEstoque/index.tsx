@@ -38,7 +38,7 @@ function useQuery() {
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
   const [purchases, setPurchases] = useState<Order[]>([]);
-  const [seller, setSeller] = useState<Seller>({} as Seller);
+  const [seller, setSeller] = useState<Partial<Seller>>({} as Seller);
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -107,15 +107,21 @@ function MeuEstoque() {
   const getSeller = async () => {
     try {
       const response = await api.get(`/seller/${queryParam}`);
-      
-      const adjustedData: Seller = {
-        id: response.data.user_id,
-        name: response.data.company_name,
+      const adjustedData: Partial<Seller> = {
+        user_id: response.data.user_id,
+        company_name: response.data.company_name,
+        seller_code: response.data.seller_code,
+        document_number: response.data.document_number, 
+        trading_name: response.data.trading_name,
+        phone_number: response.data.phone_number,
+        email: response.data.email,
+        phone_area_code: response.data.phone_area_code,
+        phone_country_code: response.data.phone_country_code,
       };
 
       setSeller(adjustedData);
-
-      console.log("Seller:", adjustedData);
+      console.log("Seller:", JSON.parse(JSON.stringify(response)));
+      console.log("Adjusted Data:", JSON.parse(JSON.stringify(adjustedData)));
     } catch (error) {
       console.error("Error fetching sellers:", error);
     }
