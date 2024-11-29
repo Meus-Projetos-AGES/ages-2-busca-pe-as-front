@@ -1,6 +1,6 @@
 //eslint-disable @typescript-eslint/no-explicit-any
 import { useEffect, useState } from "react";
-import CarForm from "../../components/CarForm";
+import CarForm, { CarData } from "../../components/CarForm";
 import PieceForm from "../../components/PieceForm";
 import AddPieceButton from "../../components/AddPieceButton";
 import Button from "../../components/Button";
@@ -39,10 +39,8 @@ const carSchema = z.object({
     .min(1, { message: "Data de compra é obrigatória" }),
 });
 
-type CarData = z.infer<typeof carSchema>;
-
-interface PieceData {
-  nome: number;
+export interface PieceData {
+  nome: string;
   preco: string;
   id: string;
   observacao?: string;
@@ -51,8 +49,8 @@ interface PieceData {
 
 const CadastroCarro = () => {
 
-  const [carData, setCarData] = useState<CarData>({ marca: 0, ano: "", valor: "", modelo: 0, data_de_compra: "" });
-  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: 0, preco: "", id: "", observacao: "" }]);
+  const [carData, setCarData] = useState<CarData>({ marca: "", ano: "", valor: "", modelo: "", data_de_compra: "" });
+  const [pieceForms, setPieceForms] = useState<PieceData[]>([{ nome: "", preco: "", id: "", observacao: "" }]);
   const [carErrors, setCarErrors] = useState<any>({});
 const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
@@ -140,13 +138,12 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
       setCarModel(modelAdated);
     };
     if (carBrandSelected) {
-      //console.log("fetching models");
       fetchModel();
     }
   }, [carBrandSelected]);
 
   const handleAddPieceClick = () => {
-    setPieceForms([...pieceForms, { nome: 0, preco: "", id: "", observacao: "" }]);
+    setPieceForms([...pieceForms, { nome: "", preco: "", id: "", observacao: "" }]);
     setPieceErrors([...pieceErrors, {}]);
   };
 
@@ -169,8 +166,6 @@ const [pieceErrors, setPieceErrors] = useState<any[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    //console.log(carData);
 
     const carValidation = carSchema.safeParse(carData);
     if (!carValidation.success) {

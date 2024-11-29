@@ -16,6 +16,7 @@ import VehiclePartSearch from "../pages/VehiclePartSearch";
 import BuyerPurchases from "../pages/BuyerPurchases";
 import Reports from "../pages/Reports";
 import Carrinho from "../pages/Carrinho";
+import EditarCarro from '../pages/editarCarro';
 
 const AppRoutes = () => {
   return (
@@ -82,6 +83,15 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute allowedRoles={["seller", "admin"]}>
               <MeuEstoque />
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/estoque/:car_id/editar"
+          element={
+            <ProtectedRoute allowedRoles={["seller", "admin"]}>
+              <EditarCarro />
             </ProtectedRoute>
           }
         />

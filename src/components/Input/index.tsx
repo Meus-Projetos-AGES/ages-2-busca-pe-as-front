@@ -27,6 +27,7 @@ const Input = ({
   placeholder = '',
   register,
   error = '',
+  value,
   autoComplete,
   borderRadius = 'rounded-full',
   ...rest
@@ -48,6 +49,7 @@ const Input = ({
           name={name}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          value={value}
           {...register}
           className={`w-full px-4 py-2 text-sm bg-white text-gray-900 border ${
             error ? 'border-red-500' : 'border-gray-300'

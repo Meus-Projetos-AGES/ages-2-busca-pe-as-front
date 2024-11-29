@@ -1,17 +1,18 @@
 import Input from "../../components/Input";
 import Dropdown from "../../components/Dropdown";
 
-interface CarData {
-    marca: string;
-    ano: string;
-    valor: string;
-    modelo: string;
-    data_de_compra: string;
-  }
-
 interface DropdownOption {
   value: string;
   label: string;
+}
+
+
+export interface CarData {
+  marca: string;
+  ano: string;
+  valor: string;
+  modelo: string;
+  data_de_compra: string;
 }
 
 interface CarFormProps {
@@ -31,30 +32,45 @@ const CarForm = ({
   onCarInputChange,
   onBrandSelect,
 }: CarFormProps) => {
-    const currentYear = new Date().getFullYear();
-    const years = Array.from({ length: 70 }, (_, i) => ({
-        value: (currentYear - i).toString(),
-        label: (currentYear - i).toString(),
-      }));
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 70 }, (_, i) => ({
+    value: (currentYear - i).toString(),
+    label: (currentYear - i).toString(),
+  }));
+
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+  
+  // Usage
+  const formattedDate = formatDate(carData.data_de_compra);
+  
+  
   return (
     <div className="border-[1px] rounded-lg shadow-sm">
       <div className="p-4">
         <h3 className="text-lg font-semibold mb-4 ">Informações do carro</h3>
         <div className="grid grid-cols-3 gap-x-12 gap-y-6 ">
-        <div>
+          <div>
             <Dropdown
               placeholder={"Marca"}
               options={carBrand}
               name="marca"
               value={carData.marca}
               onOptionSelect={(option) => {
-          onBrandSelect(option);
-          onCarInputChange({
-            target: { name: "marca", value: option.value },
-          } as unknown as React.ChangeEvent<HTMLInputElement>);
+                onBrandSelect(option);
+                onCarInputChange({
+                  target: { name: "marca", value: option.value },
+                } as unknown as React.ChangeEvent<HTMLInputElement>);
               }}
             />
-            {carErrors.marca && <p className="text-red-500 mt-1">{carErrors.marca}</p>}
+            {carErrors.marca && (
+              <p className="text-red-500 mt-1">{carErrors.marca}</p>
+            )}
           </div>
           <div>
             <Dropdown
@@ -68,7 +84,9 @@ const CarForm = ({
                 } as unknown as React.ChangeEvent<HTMLInputElement>)
               }
             />
-            {carErrors.ano && <p className="text-red-500 mt-1">{carErrors.ano}</p>}
+            {carErrors.ano && (
+              <p className="text-red-500 mt-1">{carErrors.ano}</p>
+            )}
           </div>
           <div>
             <Input
@@ -78,7 +96,9 @@ const CarForm = ({
               value={carData.valor}
               onChange={onCarInputChange}
             />
-            {carErrors.valor && <p className="text-red-500 mt-1">{carErrors.valor}</p>}
+            {carErrors.valor && (
+              <p className="text-red-500 mt-1">{carErrors.valor}</p>
+            )}
           </div>
           <div>
             <Dropdown
@@ -92,14 +112,16 @@ const CarForm = ({
                 } as unknown as React.ChangeEvent<HTMLInputElement>)
               }
             />
-            {carErrors.modelo && <p className="text-red-500 mt-1">{carErrors.modelo}</p>}
+            {carErrors.modelo && (
+              <p className="text-red-500 mt-1">{carErrors.modelo}</p>
+            )}
           </div>
           <div>
             <Input
               name="data_de_compra"
               type="date"
               placeholder="Data de Compra"
-              value={carData.data_de_compra}
+              value={formattedDate}
               onChange={onCarInputChange}
             />
             {carErrors.data_de_compra && (

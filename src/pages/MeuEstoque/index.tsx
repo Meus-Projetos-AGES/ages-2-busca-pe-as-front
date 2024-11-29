@@ -125,8 +125,6 @@ function MeuEstoque() {
     }
   };
   
-  console.log("purchases", purchases);
-
   return (
     <div className="bg-orange-100 min-h-screen">
       <Header

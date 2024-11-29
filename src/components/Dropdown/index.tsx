@@ -44,7 +44,7 @@ const Dropdown: React.FC<DropdownProps> = ({
     if (value === "") {
       setSelectedOption(null);
     } else if (value) {
-      const option = options.find((option) => option.value === value);
+      const option = options.find((option) => option.value == value);      
       setSelectedOption(option || null);
     }
   }

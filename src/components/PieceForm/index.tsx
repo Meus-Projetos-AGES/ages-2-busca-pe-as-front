@@ -1,16 +1,11 @@
 import Input from "../../components/Input";
 import Dropdown from "../../components/Dropdown";
 import CloseIcon from "@mui/icons-material/Close";
+import { PieceData } from "../../pages/cadastroCarro/cadastroCarro";
 
 interface optionDto {
   value: string;
   label: string;
-}
-
-interface PieceData {
-  nome: string;
-  preco: string;
-  observacao?: string;
 }
 
 interface PieceFormProps {
