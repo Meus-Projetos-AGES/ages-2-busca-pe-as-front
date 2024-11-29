@@ -247,7 +247,6 @@ const VehiclePartSearch: React.FC = () => {
                 styles={customStyles}
                 loadingMessage={() => "Carregando peças..."}
                 isLoading={state.partLoading}
-                isDisabled={!state.carModel?.value}
                 className="mt-4"
               />
               <div className="flex space-x-2 mt-4">
@@ -263,7 +262,6 @@ const VehiclePartSearch: React.FC = () => {
                   placeholder="De:"
                   styles={customStyles}
                   className="w-1/2"
-                  isDisabled={!state.carModel?.value}
                 />
                 <Select
                   value={state.yearTo}
@@ -277,7 +275,6 @@ const VehiclePartSearch: React.FC = () => {
                   placeholder="Até:"
                   styles={customStyles}
                   className="w-1/2"
-                  isDisabled={!state.carModel?.value}
                 />
               </div>
               <button
