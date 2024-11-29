@@ -8,6 +8,7 @@ import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/Toast";
 
 interface Car {
   id: string;
@@ -40,6 +41,9 @@ function MeuEstoque() {
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  
+  const location = useLocation();
+  const { editedCar } = location.state || {};
   
   const token = localStorage.getItem("token");
   if (!token) {
@@ -135,12 +139,9 @@ function MeuEstoque() {
       const response = await api.delete(`/seller/${partId}/delete_purchase`);
       setIsLoading(false);
       
-      console.log("Peça cancelada:", response.data);
       getPurchases();
       getStock();
       
-      console.log("cancelou")
-            
     } catch (error) {
       console.error("Ocorreu um erro ao tentar cancelar a venda:",
         error
@@ -150,6 +151,7 @@ function MeuEstoque() {
 
   return (
     <div className="bg-orange-100 min-h-screen">
+      <Toast message="Edição de carro realizada com sucesso" isOpen={editedCar} />
       <Header
         leftComponent={
           <img
