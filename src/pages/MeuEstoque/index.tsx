@@ -10,6 +10,7 @@ import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Seller } from "../../utils/types/entities";
+import Toast from "../../components/Toast";
 
 interface Car {
   id: string;
@@ -29,6 +30,7 @@ interface Order {
   date: string;
   status: number;
   buyer: string;
+  part_id: number;
 }
 
 function useQuery() {
@@ -42,6 +44,9 @@ function MeuEstoque() {
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  
+  const location = useLocation();
+  const { editedCar } = location.state || {};
   
   const token = localStorage.getItem("token");
   if (!token) {
@@ -96,6 +101,7 @@ function MeuEstoque() {
         date: new Date(order.purchase.created_at).toLocaleDateString("pt-BR"),
         status: order.part.part_status.id,
         buyer: order.purchase.buyer.company_name,
+        part_id: order.part.id
       }));
 
       setPurchases(adjustedOrders);
@@ -155,10 +161,27 @@ function MeuEstoque() {
     }
   };
   
-  console.log("purchases", purchases);
+  const handleCancel = async (partId: number) => {
+    
+    try {
+      // Aqui você pode fazer a requisição para a API para cancelar a venda
+      setIsLoading(true);
+      await api.delete(`/seller/${partId}/delete_purchase`);
+      setIsLoading(false);
+      
+      getPurchases();
+      getStock();
+      
+    } catch (error) {
+      console.error("Ocorreu um erro ao tentar cancelar a venda:",
+        error
+      );
+    }
+  };
 
   return (
     <div className="bg-orange-100 min-h-screen">
+      <Toast message="Edição de carro realizada com sucesso" isOpen={editedCar} />
       <Header
         leftComponent={
           <img
@@ -177,7 +200,7 @@ function MeuEstoque() {
       {decoded.role === "admin" ?
       <ContainerFerroVelho isLoading={isLoading} seller={seller} />
       :
-      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} />
+      <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} handleCancel={handleCancel} />
       }
       <ContainerEstoque>
         {stock.length === 0 ? (

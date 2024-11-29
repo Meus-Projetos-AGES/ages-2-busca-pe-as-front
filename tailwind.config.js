@@ -1,8 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  content: ["./src/**/*.{js,ts,jsx,tsx}"], 
   theme: {
     extend: {
+      width: {
+        '11rem': '11rem',
+      },
+      height: {
+        '2.5rem': '2.5rem',
+      },
+      borderRadius: {
+        '1.875rem': '1.875rem',
+      },
       fontFamily: {
         poppins: ["Poppins", "sans-serif"],
       },
