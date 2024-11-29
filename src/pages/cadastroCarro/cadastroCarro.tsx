@@ -26,14 +26,10 @@ const pieceSchema = z.object({
 
 
 const carSchema = z.object({
-  marca: z
-    .number()
-    .refine(value => value !== 0, { message: "Marca é obrigatória" }),
+  marca: z.union([z.string(), z.number()]).refine(value => Number(value) !== 0, { message: "Marca é obrigatória" }),
+  modelo: z.union([z.string(), z.number()]).refine(value => Number(value) !== 0, { message: "Modelo é obrigatório" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z
-    .number()
-    .refine(value => value !== 0, { message: "Modelo é obrigatório" }),
   data_de_compra: z
     .string()
     .min(1, { message: "Data de compra é obrigatória" }),

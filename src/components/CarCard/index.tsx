@@ -10,6 +10,7 @@ interface CarCardProps {
     soldParts: number;
     expectedReturn: number;
     currentReturn: number;
+    isAdmin?: boolean;
 }
 
 export const CarCard = ({
@@ -20,11 +21,12 @@ export const CarCard = ({
     registeredParts, 
     soldParts, 
     expectedReturn, 
-    currentReturn 
+    currentReturn,
+    isAdmin = false
 }: CarCardProps) => {
     return (
         <Link 
-            to={`/estoque/${idCar}`}
+            to={isAdmin ? '#' : `/estoque/${idCar}`}
             className="block w-full max-w-[338px] max-h-[231px] h-full no-underline"
         >
             <div 

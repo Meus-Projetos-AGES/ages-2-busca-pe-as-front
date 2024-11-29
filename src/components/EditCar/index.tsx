@@ -28,14 +28,10 @@ const pieceSchema = z.object({
 });
 
 const carSchema = z.object({
-  marca: z
-    .string()
-    .min(1, { message: "Marca é obrigatória" }),
+  marca: z.union([z.string(), z.number()]).refine(value => Number(value) !== 0, { message: "Marca é obrigatória" }),
+  modelo: z.union([z.string(), z.number()]).refine(value => Number(value) !== 0, { message: "Modelo é obrigatório" }),
   ano: z.string().min(1, { message: "Ano é obrigatório" }),
   valor: z.string().min(1, { message: "Valor é obrigatório" }),
-  modelo: z
-    .string()
-    .min(1, { message: "Modelo é obrigatório" }),
   data_de_compra: z
     .string()
     .min(1, { message: "Data de compra é obrigatória" }),
@@ -259,7 +255,7 @@ export const EditCar = ({
 
       for (const part of existingParts) {
         const partData = {
-          part_status_id: part.part_status,
+          part_status_id: Number(part.part_status),
           part_type_id: Number(part.nome),
           description: part.observacao,
           price: Number(part.preco),
@@ -279,7 +275,7 @@ export const EditCar = ({
 
       for (const part of newParts) {
         const partData = {
-          car_id: car_id,
+          car_id: Number(car_id),
           part_type_id: Number(part.nome),
           description: part.observacao,
           price: parseFloat(part.preco),

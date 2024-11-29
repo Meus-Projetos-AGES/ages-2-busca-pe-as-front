@@ -188,7 +188,7 @@ function MeuEstoque() {
             src="logo.svg"
             alt="Logo"
             className="w-24 h-24"
-            onClick={() => navigate("/home")}
+            onClick={() => navigate(-1)}
             style={{ cursor: "pointer" }}
           />
         }
@@ -202,7 +202,7 @@ function MeuEstoque() {
       :
       <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} handleCancel={handleCancel} />
       }
-      <ContainerEstoque>
+      <ContainerEstoque isAdmin={decoded.role === "admin"}>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">
             Você ainda não possui carros cadastrados
@@ -210,6 +210,7 @@ function MeuEstoque() {
         ) : (
           stock.map((car) => (
             <CarCard
+              isAdmin={decoded.role === "admin"}
               key={car.id}
               idCar={car.id}
               carName={car.carName}

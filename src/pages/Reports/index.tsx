@@ -93,7 +93,7 @@ const Reports: React.FC = () => {
             src="logo.svg"
             alt="Logo"
             className="w-24 h-24"
-            onClick={() => navigate("/home")}
+            onClick={() => navigate(-1)}
             style={{ cursor: "pointer" }}
           />
         }

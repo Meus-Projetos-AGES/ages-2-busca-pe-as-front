@@ -8,10 +8,10 @@ interface DropdownOption {
 
 
 export interface CarData {
-  marca: string;
+  marca: string | number;
   ano: string;
   valor: string;
-  modelo: string;
+  modelo: string | number;
   data_de_compra: string;
 }
 
@@ -60,7 +60,7 @@ const CarForm = ({
               placeholder={"Marca"}
               options={carBrand}
               name="marca"
-              value={carData.marca}
+              value={carData.marca as string}
               onOptionSelect={(option) => {
                 onBrandSelect(option);
                 onCarInputChange({
@@ -105,7 +105,7 @@ const CarForm = ({
               placeholder={"Modelo"}
               options={carModel}
               name="modelo"
-              value={carData.modelo}
+              value={carData.modelo as string}
               onOptionSelect={(option) =>
                 onCarInputChange({
                   target: { name: "modelo", value: option.value },

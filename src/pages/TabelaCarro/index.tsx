@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import CarPartsTable from '../../components/CarPartsTable';
 import BackButton from '../../components/BackButton';
 import api from '../../services/api';
+import { jwtDecode } from 'jwt-decode';
 
 interface DecodedToken {
   id: string;
@@ -28,21 +29,6 @@ interface CarPartsTableProps {
   totalPartsValue: number; // Valor total das peças
 }
 
-function parseJwt(token: string): any {
-  const base64Url = token.split('.')[1];
-  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const jsonPayload = decodeURIComponent(
-    atob(base64)
-      .split('')
-      .map((c) => {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      })
-      .join('')
-  );
-
-  return JSON.parse(jsonPayload);
-}
-
 const TabelaCarro: React.FC = () => {
   const navigate = useNavigate();
   const { car_id } = useParams<{ car_id: string }>();
@@ -59,7 +45,7 @@ const TabelaCarro: React.FC = () => {
         throw new Error('No token found');
       }
 
-      const decoded: DecodedToken = parseJwt(token);
+      const decoded: DecodedToken = jwtDecode(token);
       const userId = decoded.id;
 
       const response = await api.get(`seller/${userId}/car/${car_id}/parts`);
