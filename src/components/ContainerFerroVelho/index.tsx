@@ -2,7 +2,7 @@ import React from "react";
 import { Seller } from "../../utils/types/entities";
 
 interface ContainerFerroVelhoProps {
-    seller: Seller;
+    seller: Partial<Seller>;
     isLoading: boolean;
 }
 

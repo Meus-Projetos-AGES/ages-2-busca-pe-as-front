@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import Input from "../../components/Input";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useBuyerRegisterStore } from "../../stores/useBuyerRegisterStore.ts";
+import { useBuyerRegisterStore } from "../../stores/useBuyerRegisterStore";
 import { useState } from "react";
 import axios from "axios";
 import {useNavigate} from "react-router-dom";

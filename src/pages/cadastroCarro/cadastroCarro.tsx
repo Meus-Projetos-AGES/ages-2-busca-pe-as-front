@@ -43,8 +43,9 @@ export interface PieceData {
   nome: string;
   preco: string;
   id: string;
-  observacao?: string;
+  observacao: string;
   part_status: number;
+  [key: string]: string | number;
 }
 
 
