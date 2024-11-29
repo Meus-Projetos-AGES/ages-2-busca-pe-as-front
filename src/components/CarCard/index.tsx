@@ -24,7 +24,7 @@ export const CarCard = ({
 }: CarCardProps) => {
     return (
         <Link 
-            to={`/car/${idCar}`}
+            to={`/estoque/${idCar}`}
             className="block w-full max-w-[338px] max-h-[231px] h-full no-underline"
         >
             <div 
