@@ -12,6 +12,7 @@ import LayoutMecanico from "../layouts/LayoutMecanico";
 import MeuEstoque from "../pages/MeuEstoque";
 import HomeParcialAdmin from "../pages/HomeParcialAdmin";
 import CadastroCarro from "../pages/cadastroCarro/cadastroCarro";
+import TabelaCarro from '../pages/TabelaCarro';
 import VehiclePartSearch from "../pages/VehiclePartSearch";
 import BuyerPurchases from "../pages/BuyerPurchases";
 import Reports from "../pages/Reports";
@@ -36,9 +37,6 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
-        </Route>
-
-        <Route element={<LayoutMecanico />}>
           <Route
             path="/mecanico/historico"
             element={
@@ -47,9 +45,6 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
-        </Route>
-
-        <Route element={<LayoutMecanico />}>
           <Route
             path="/mecanico/carrinho"
             element={
@@ -68,6 +63,8 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+
+        <Route path="/estoque/:car_id" element={<TabelaCarro />} />
 
         <Route
           path="/cadastro-carro"
