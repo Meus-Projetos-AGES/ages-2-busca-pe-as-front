@@ -255,7 +255,6 @@ export const EditCar = ({
 
       for (const part of existingParts) {
         const partData = {
-          part_status_id: Number(part.part_status),
           part_type_id: Number(part.nome),
           description: part.observacao,
           price: Number(part.preco),
