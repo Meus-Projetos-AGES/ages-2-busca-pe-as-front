@@ -136,7 +136,7 @@ function MeuEstoque() {
     try {
       // Aqui você pode fazer a requisição para a API para cancelar a venda
       setIsLoading(true);
-      const response = await api.delete(`/seller/${partId}/delete_purchase`);
+      await api.delete(`/seller/${partId}/delete_purchase`);
       setIsLoading(false);
       
       getPurchases();

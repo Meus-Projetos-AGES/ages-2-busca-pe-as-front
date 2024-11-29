@@ -30,7 +30,7 @@ const ContainerPedidos: React.FC<ContainerPedidosProps> = ({
   const statusFormatter = (status: number) => {
     switch (status) {
       case 1:
-        return "Em estoque";
+        return "Compra cancelada";
       case 2:
         return "Pronto para entrega";
       case 3:
@@ -48,8 +48,8 @@ const ContainerPedidos: React.FC<ContainerPedidosProps> = ({
         content="Você tem certeza que deseja cancelar essa venda?"
         onCancel={() => setShowModal(false)}
         onConfirm={() => {
-          handleCancel(deletePartId)
-          setShowModal(false)
+          handleCancel(deletePartId);
+          setShowModal(false);
         }}
       />
 
@@ -101,32 +101,36 @@ const ContainerPedidos: React.FC<ContainerPedidosProps> = ({
                 </td>
                 <td
                   className={`px-2 py-2 text-left border-r-[1px] border-r-gray-100 ${
-                    order.status !== 3 ? "text-green-600" : "text-gray-800"
+                    order.status !== 1 ? "text-green-600" : "text-gray-800"
                   }`}
                 >
                   {statusFormatter(order.status)}
                 </td>
                 <td className="flex items-center justify-center px-2 py-2 text-left">
-                    <DeleteIcon
-                      className="text-red-500 cursor-pointer mr-3"
-                      fontSize="large"
-                      onClick={() => {
-                        setShowModal(true);
-                        setDeletePartId(order.part_id);
-                      }}
-                    />
+                  {order.status === 2 && (
+                    <>
+                      <DeleteIcon
+                        className="text-red-500 cursor-pointer mr-3"
+                        fontSize="large"
+                        onClick={() => {
+                          setShowModal(true);
+                          setDeletePartId(order.part_id);
+                        }}
+                      />
 
-                  <button
-                    onClick={() => handleConfirmation(order.id)}
-                    className={`w-full flex items-center justify-center px-2 py-2 rounded-full whitespace-nowrap transition-clors bg-accent text-white ${
-                      order.status !== 2
-                        ? "opacity-45 cursor-not-allowed"
-                        : "hover:bg-accent"
-                    }`}
-                    disabled={order.status !== 2}
-                  >
-                    {isLoading ? "Confirmando venda" : "Confirmar venda"}
-                  </button>
+                      <button
+                        onClick={() => handleConfirmation(order.id)}
+                        className={`w-full flex items-center justify-center px-2 py-2 rounded-full whitespace-nowrap transition-clors bg-accent text-white ${
+                          order.status !== 2
+                            ? "opacity-45 cursor-not-allowed"
+                            : "hover:bg-accent"
+                        }`}
+                        disabled={order.status !== 2}
+                      >
+                        {isLoading ? "Confirmando venda" : "Confirmar venda"}
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}
