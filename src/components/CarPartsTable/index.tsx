@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../../components/Button';
 import api from '../../services/api';
 
@@ -11,6 +12,7 @@ interface CarPart {
 }
 
 interface CarPartsTableProps {
+  carId: string; // Adicionei carId para compor a rota de edição
   parts: CarPart[];
   carName: string;
   carYear: string;
@@ -23,6 +25,7 @@ interface CarPartsTableProps {
 }
 
 const CarPartsTable: React.FC<CarPartsTableProps> = ({
+  carId,
   parts,
   carName,
   carYear,
@@ -33,6 +36,7 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
   totalPartsValue,
   onStatusChange,
 }) => {
+  const navigate = useNavigate();
   const totalRegisteredParts = parts.length;
 
   // Total de peças vendidas
@@ -63,6 +67,10 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
     } catch (error) {
       console.error('Erro ao atualizar o status da peça:', error);
     }
+  };
+
+  const handleEditClick = () => {
+    navigate(`/estoque/${carId}/editar`);
   };
 
   return (
@@ -158,7 +166,10 @@ const CarPartsTable: React.FC<CarPartsTableProps> = ({
       </div>
 
       <div className="mt-12 flex flex-col md:flex-row items-start justify-between w-full">
-        <Button className="bg-orange-500 text-white hover:bg-orange-600 w-56 h-12 text-lg font-bold flex items-center justify-center rounded-full mb-4 md:mb-0">
+        <Button
+          className="bg-orange-500 text-white hover:bg-orange-600 w-56 h-12 text-lg font-bold flex items-center justify-center rounded-full mb-4 md:mb-0"
+          onClick={handleEditClick}
+        >
           Editar
         </Button>
 
