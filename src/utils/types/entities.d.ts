@@ -1,4 +1,4 @@
-type Role = {
+export type Role = {
   id: number;
   enumerator: string;
   updated_at: string;
@@ -6,22 +6,22 @@ type Role = {
   users: User[];
 };
 
-type User = {
-  id: number;
+export type User = {
+  id?: number;
   username: string;
-  email: string;
+  email?: string;
   password: string;
-  document_number: string;
-  is_active: boolean;
-  role_id: number;
-  updated_at: string;
-  created_at: string;
-  role: Role;
+  document_number?: string;
+  is_active?: boolean;
+  role_id?: number;
+  updated_at?: string;
+  created_at?: string;
+  role?: Role;
   Seller?: Seller;
   Buyer?: Buyer;
 };
 
-type Seller = {
+export type Seller = {
   user_id: number;
   seller_code: string;
   company_name: string;
@@ -45,8 +45,8 @@ type Seller = {
   purchase_part: PurchasePart[];
 };
 
-type Buyer = {
-  user_id: number;
+export type Buyer = {
+  user_id?: number;
   company_name: string;
   trading_name: string;
   document_number: string;
@@ -61,13 +61,13 @@ type Buyer = {
   state: string;
   complement: string;
   postal_code: string;
-  updated_at: string;
-  created_at: string;
-  user: User;
-  purchases: Purchase[];
+  updated_at?: string;
+  created_at?: string;
+  user?: User;
+  purchases?: Purchase[];
 };
 
-type Brand = {
+export type Brand = {
   id: number;
   enumerator: string;
   updated_at: string;
@@ -75,7 +75,7 @@ type Brand = {
   models: Model[];
 };
 
-type Model = {
+export type Model = {
   id: number;
   enumerator: string;
   brand_id: number;
@@ -85,7 +85,7 @@ type Model = {
   cars: Car[];
 };
 
-type Car = {
+export type Car = {
   id: number;
   seller_id: number;
   model_id: number;
@@ -100,7 +100,7 @@ type Car = {
   parts: Part[];
 };
 
-type PartStatus = {
+export type PartStatus = {
   id: number;
   enumerator: string;
   updated_at: string;
@@ -108,7 +108,7 @@ type PartStatus = {
   parts: Part[];
 };
 
-type PartType = {
+export type PartType = {
   id: number;
   enumerator: string;
   updated_at: string;
@@ -116,7 +116,7 @@ type PartType = {
   parts: Part[];
 };
 
-type Part = {
+export type Part = {
   id: number;
   car_id: number;
   part_status_id: number;
@@ -132,7 +132,7 @@ type Part = {
   PurchasePart: PurchasePart[];
 };
 
-type PurchaseStatus = {
+export type PurchaseStatus = {
   id: number;
   enumerator: string;
   updated_at: string;
@@ -140,7 +140,7 @@ type PurchaseStatus = {
   purchases: Purchase[];
 };
 
-type Purchase = {
+export type Purchase = {
   id: number;
   description: string;
   updated_at: string;
@@ -148,9 +148,16 @@ type Purchase = {
   buyer_id: number;
   buyer: Buyer;
   purchase_parts: PurchasePart[];
+  canceled: CanceledPurchasePart[];
 };
 
-type PurchasePart = {
+export type CanceledPurchasePart = {
+  part_id: number;
+  purchase_id: Purchase;
+  part: Part;
+};
+
+export type PurchasePart = {
   purchase_id: number;
   seller_id: number;
   seller: Seller;

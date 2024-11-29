@@ -1,43 +1,52 @@
-import React from "react";
+import React, { useState } from "react";
+import DeleteIcon from '@mui/icons-material/Delete';
+import Modal from "../Modal";
 
 interface CartItemProps {
     name: string;
-    deliveryDate: string;
-    quantity: number;
+    deliveryDate?: string;
     price: number;
-    onIncrease: () => void;
-    onDecrease: () => void;
+    removeItem: () => void;
   }
   
-  const CartItem: React.FC<CartItemProps> = ({ name, deliveryDate, quantity, price, onIncrease, onDecrease }) => {
+  const CartItem: React.FC<CartItemProps> = ({ name, deliveryDate, price, removeItem }) => {
+    const [showModal, setShowModal] = useState(false);
+    
+    const onDecrease = () => {
+      setShowModal(true);
+    }
+    
     return (
-      <div className="bg-white p-4 mb-4 border-b-2 border-grey">
-        {/* Item Name and Delivery Info */}
-        <div>
-          <p className="text-gray-900 font-semibold text-base">{name}</p>
-          <p className="text-sm text-gray-500">Previsto da Entrega: {deliveryDate}</p>
-        </div>
-  
-        {/* Quantity Control and Price */}
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={onDecrease}
-              className="border-2 border-orange-500 text-orange-500 rounded-md px-2 py-1 text-sm"
-            >
-              -
-            </button>
-            <span className="text-gray-700 font-semibold">{quantity}</span>
-            <button
-              onClick={onIncrease}
-              className="border-2 border-orange-500 text-orange-500 rounded-md px-2 py-1 text-sm"
-            >
-              +
-            </button>
+      <>
+        <div className="bg-white p-4 mb-4 border-b-2 border-grey">
+          {/* Item Name and Delivery Info */}
+          <div>
+            <p className="text-gray-900 font-semibold text-base">{name}</p>
+            {
+              deliveryDate &&
+              <p className="text-sm text-gray-500">Previsto da Entrega: {deliveryDate}</p>
+            }
           </div>
-          <p className="text-gray-800 font-semibold">R${price.toFixed(2)}</p>
+    
+          {/* Quantity Control and Price */}
+          <div className="flex items-center justify-between mt-2">
+            <p className="text-gray-800 font-semibold">R${price.toFixed(2)}</p>
+            <DeleteIcon className="text-red-500 cursor-pointer" onClick={onDecrease} />
+          </div>
         </div>
-      </div>
+        
+        <Modal
+          isOpen={showModal}
+          title="Remover item do carrinho"
+          content={`Tem certeza que deseja remover ${name} do carrinho?`}
+          onCancel={() => setShowModal(false)}
+          confirmText="Remover"
+          onConfirm={() => {
+            removeItem()
+            setShowModal(false)
+          }}
+        />
+      </>
     );
   };
 

@@ -8,6 +8,9 @@ import { jwtDecode } from "jwt-decode";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import PurchaseCard from "../../components/PurchaseCard";
+import { Purchase } from "../../utils/types/entities";
+import Toast from "../../components/Toast";
+import { useLocation } from "react-router-dom";
 
 const defaultState = {
   purchases: [] as Purchase[],
@@ -50,9 +53,13 @@ const BuyerPurchases: React.FC = () => {
       }));
     }
   };
+  const location = useLocation();
+  
+  const { createdPurchase } = location.state || {};
 
   return (
     <div className="flex flex-col items-center h-full bg-orange-500">
+      <Toast message="Pedido realizado com sucesso" isOpen={createdPurchase} />
       <div className="w-full max-w-md flex-grow flex flex-col items-center p-4 overflow-hidden h-full">
         <div className="mb-6 mt-4">
           <img
@@ -84,6 +91,7 @@ const BuyerPurchases: React.FC = () => {
                     description={purchase.description}
                     purchase_parts={purchase.purchase_parts}
                     created_at={purchase.created_at}
+                    canceled_purchase_parts={purchase.canceled}
                   />
                 ))
               )}

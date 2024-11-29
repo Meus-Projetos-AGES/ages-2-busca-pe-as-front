@@ -8,6 +8,8 @@ import {
   formatStringIsoDateYYYMMDD,
   formatStringIsoDateYYYY,
 } from "../../utils/handlers/date";
+import { Car } from "../../utils/types/entities";
+import Graphics from "../../components/Graphics";
 
 const defaultState = {
   purchaseCars: [] as Car[],
@@ -102,21 +104,28 @@ const Reports: React.FC = () => {
       />
 
       <div className="max-w-6xl mx-auto px-4 py-8">
+
+        <div className="bg-white flex flex-col items-center justify-center shadow-md p-6 rounded-lg mb-6">
+          <h2 className="text-xl font-semibold mr-auto mb-4">Gráfico de Rendimentos</h2>
+          <Graphics />
+
+        </div>
+
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Carros Comprados</h2>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2">Modelo</th>
-                  <th className="text-left py-2">Marca</th>
-                  <th className="text-right py-2">Ano</th>
-                  <th className="text-right py-2">Preço</th>
-                  <th className="text-right py-2">Data de Compra</th>
-                </tr>
+              <tr className="border-b">
+                <th className="text-left py-2">Modelo</th>
+                <th className="text-left py-2">Marca</th>
+                <th className="text-right py-2">Ano</th>
+                <th className="text-right py-2">Preço</th>
+                <th className="text-right py-2">Data de Compra</th>
+              </tr>
               </thead>
               <tbody>
-                {state.purchaseCars.map((car) => (
+              {state.purchaseCars.map((car) => (
                   <tr key={car.id} className="border-b hover:bg-orange-50">
                     <td className="py-2">{car.model.enumerator}</td>
                     <td className="py-2">{car.model.brand.enumerator}</td>
@@ -133,7 +142,7 @@ const Reports: React.FC = () => {
                       {formatStringIsoDateYYYMMDD(car.purchase_date)}
                     </td>
                   </tr>
-                ))}
+              ))}
               </tbody>
             </table>
           </div>
@@ -144,16 +153,16 @@ const Reports: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2">Modelo</th>
-                  <th className="text-left py-2">Marca</th>
-                  <th className="text-right py-2">Ano</th>
-                  <th className="text-right py-2">Valor Total das Peças</th>
-                  <th className="text-right py-2">Data de Venda</th>
-                </tr>
+              <tr className="border-b">
+                <th className="text-left py-2">Modelo</th>
+                <th className="text-left py-2">Marca</th>
+                <th className="text-right py-2">Ano</th>
+                <th className="text-right py-2">Valor Total das Peças</th>
+                <th className="text-right py-2">Data de Venda</th>
+              </tr>
               </thead>
               <tbody>
-                {state.soldCars.map((car) => (
+              {state.soldCars.map((car) => (
                   <tr key={car.id} className="border-b hover:bg-orange-50">
                     <td className="py-2">{car.model.enumerator}</td>
                     <td className="py-2">{car.model.brand.enumerator}</td>
@@ -170,11 +179,13 @@ const Reports: React.FC = () => {
                       {formatStringIsoDateYYYMMDD(car.sale_date)}
                     </td>
                   </tr>
-                ))}
+              ))}
               </tbody>
             </table>
           </div>
         </div>
+
+
       </div>
     </div>
   );
