@@ -3,11 +3,13 @@ import Header from "../../components/Header";
 import { CarCard } from "../../components/CarCard";
 import { ContainerEstoque } from "../../components/ContainerEstoque";
 import ContainerPedidos from "../../components/ContainerPedidos";
+import ContainerFerroVelho from "../../components/ContainerFerroVelho";
 import api from "../../services/api";
 import { DecodedToken } from "../../dtos/decodedToken";
 import { jwtDecode } from "jwt-decode";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Seller } from "../../utils/types/entities";
 import Toast from "../../components/Toast";
 
 interface Car {
@@ -38,6 +40,7 @@ function useQuery() {
 function MeuEstoque() {
   const [stock, setStock] = useState<Car[]>([]);
   const [purchases, setPurchases] = useState<Order[]>([]);
+  const [seller, setSeller] = useState<Partial<Seller>>({} as Seller);
   const query = useQuery();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -52,11 +55,11 @@ function MeuEstoque() {
 
   let sellerId = "";
   const queryParam = query.get("seller");
+  const decoded = jwtDecode<DecodedToken>(token);
 
   if (queryParam) {
-    sellerId = queryParam;
+    sellerId = queryParam;  
   } else {
-    const decoded = jwtDecode<DecodedToken>(token);
     sellerId = decoded.id;
   }
 
@@ -107,9 +110,36 @@ function MeuEstoque() {
     }
   };
 
+  const getSeller = async () => {
+    try {
+      const response = await api.get(`/seller/${queryParam}`);
+      const adjustedData: Partial<Seller> = {
+        user_id: response.data.user_id,
+        company_name: response.data.company_name,
+        seller_code: response.data.seller_code,
+        document_number: response.data.document_number, 
+        trading_name: response.data.trading_name,
+        phone_number: response.data.phone_number,
+        email: response.data.email,
+        phone_area_code: response.data.phone_area_code,
+        phone_country_code: response.data.phone_country_code,
+      };
+
+      setSeller(adjustedData);
+      console.log("Seller:", JSON.parse(JSON.stringify(response)));
+      console.log("Adjusted Data:", JSON.parse(JSON.stringify(adjustedData)));
+    } catch (error) {
+      console.error("Error fetching sellers:", error);
+    }
+  }
+
   useEffect(() => {
     getStock();
-    getPurchases();
+    if (decoded.role == "admin") {
+      getSeller();
+    } else {
+      getPurchases();
+    }
   }, []);
   
   const handleConfirm = async (orderId: string) => {
@@ -167,7 +197,11 @@ function MeuEstoque() {
         }
         customClass="bg-orange-100"
       />
+      {decoded.role === "admin" ?
+      <ContainerFerroVelho isLoading={isLoading} seller={seller} />
+      :
       <ContainerPedidos isLoading={isLoading} orders={purchases} handleConfirmation={handleConfirm} handleCancel={handleCancel} />
+      }
       <ContainerEstoque>
         {stock.length === 0 ? (
           <h1 className="text-center text-gray-600">
